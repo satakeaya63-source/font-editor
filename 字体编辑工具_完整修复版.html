@@ -3989,8 +3989,8 @@ if(typeof define === 'function' && define.amd){
                 <main class="workspace-wrap">
                     <div class="main-tabs" role="tablist" aria-label="功能分区">
                         <button class="main-tab-btn active" type="button" onclick="switchMainTab(this, 'sectionAdjust')">字体调整</button>
-                        <button class="main-tab-btn" type="button" onclick="switchMainTab(this, 'sectionRepair')">字体修符 <span class="tab-badge" id="glyphCount">0</span></button>
-                        <button class="main-tab-btn" type="button" onclick="switchMainTab(this, 'sectionReplace')">字体替换 <span class="tab-badge" id="replacementFontCount">0</span></button>
+                        <button class="main-tab-btn" type="button" onclick="switchMainTab(this, 'sectionRepair')">字体修符 <span class="tab-badge" id="glyphCount" style="display:none">0</span></button>
+                        <button class="main-tab-btn" type="button" onclick="switchMainTab(this, 'sectionReplace')">字体替换 <span class="tab-badge" id="replacementFontCount" style="display:none">0</span></button>
                     </div>
 
                     <div class="workspace-scroll" id="workspaceScroll">
@@ -7776,7 +7776,8 @@ return ret;
         function renderGlyphList() {
             const container = $('glyphListContainer');
             const count = state.glyphs.length;
-            $('glyphCount').textContent = count;
+            const badge = $('glyphCount');
+            if (badge) { badge.textContent = count; badge.style.display = count > 0 ? '' : 'none'; }
             if (count === 0) { container.innerHTML = '<div class="empty-state">暂无修符 · 点击上方按钮导入图片、手绘或新增符号</div>'; return; }
             let html = '';
             for (const g of state.glyphs) {
@@ -12842,7 +12843,8 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             const list = $('replacementFontList');
             if (!list) return;
             const fonts = state.replacementFonts || [];
-            $('replacementFontCount').textContent = String(fonts.length);
+            const repBadge = $('replacementFontCount');
+            if (repBadge) { repBadge.textContent = String(fonts.length); repBadge.style.display = fonts.length > 0 ? '' : 'none'; }
             if (!fonts.length) { list.className = 'empty-replace'; list.textContent = '还没有添加替换字体'; renderSwapFontOptions(); return; }
             list.className = '';
             list.innerHTML = fonts.map((item, index) => `<div class="replace-card" data-replacement-id="${item.id}">

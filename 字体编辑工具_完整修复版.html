@@ -1981,7 +1981,7 @@ if(typeof define === 'function' && define.amd){
             background: var(--paper-subtle);
             flex: 1;
         }
-        .replace-tabs { margin-bottom: 12px; }
+        .replace-tabs { margin-bottom: 0; }
         .tab-btn,
         .replace-tab-btn {
             height: 32px;
@@ -4198,14 +4198,23 @@ if(typeof define === 'function' && define.amd){
             width: 84%;
             max-width: 310px;
             padding: 24px 20px 20px;
-            background: #f2efe7;
-            color: #13191c;
-            border: 1.5px solid #13191c;
+            background: var(--paper-elevated, #faf8f3);
+            color: var(--ink-strong, #13191c);
+            border: 1.5px solid var(--ink-strong, #13191c);
             box-shadow: 6px 6px 0 var(--accent);
             text-align: center;
             transform: scale(0.92) translateY(8px);
             transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
+        }
+        .export-card .btn-outline {
+            background: var(--paper-subtle, #e7e3d9);
+            color: var(--ink-strong, #13191c);
+            border: 1px solid var(--line-strong, rgba(22, 28, 31, 0.28));
+            font-weight: 500;
+        }
+        .export-card .btn-outline:hover {
+            border-color: var(--ink-strong, #13191c);
         }
         .export-fx-overlay.show .export-card { transform: scale(1) translateY(0); }
         .export-orbit-spin { transform-origin: 60px 60px; }
@@ -4221,9 +4230,9 @@ if(typeof define === 'function' && define.amd){
         .frame-num {
             display: inline-block;
             padding: 1px 6px;
-            border: 1px solid rgba(22, 28, 31, 0.35);
-            background: rgba(252, 251, 247, 0.9);
-            color: #161c1f;
+            border: 1px solid var(--line-strong, rgba(22, 28, 31, 0.35));
+            background: var(--paper-subtle, rgba(252, 251, 247, 0.9));
+            color: var(--ink-strong, #161c1f);
             font-size: 10px;
             font-weight: 600;
         }
@@ -5115,22 +5124,22 @@ if(typeof define === 'function' && define.amd){
                                  TAB 3: 字体替换 (Synced Live to Top Preview)
                                  ================================================= -->
                             <div class="section-block main-tab-panel" id="sectionReplace" data-section-key="replace">
-                                <div class="replace-tabs">
-                                    <button class="replace-tab-btn active" type="button" onclick="switchReplaceTab(this, 'replaceTabBetween')">字体间替换</button>
-                                    <button class="replace-tab-btn" type="button" onclick="switchReplaceTab(this, 'replaceTabInner')">字体内互换</button>
-                                </div>
-                                <div class="replace-toolbar">
-                                    <button class="btn btn-sm btn-success" type="button" onclick="openFontImportModal()">
+                                <div class="scope-header-row">
+                                    <div class="replace-tabs">
+                                        <button class="replace-tab-btn active" type="button" onclick="switchReplaceTab(this, 'replaceTabBetween')">字体间替换</button>
+                                        <button class="replace-tab-btn" type="button" onclick="switchReplaceTab(this, 'replaceTabInner')">字体内互换</button>
+                                    </div>
+                                    <button class="btn btn-sm btn-success" type="button" style="height:36px;padding:0 11px;flex-shrink:0" onclick="openFontImportModal()" title="导入新字体或管理已导入字体">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></svg>
-                                        <span>导入／管理字体</span>
+                                        <span>管理字体</span>
                                     </button>
                                 </div>
 
                                 <div id="replaceTabBetween" class="replace-tab-panel active">
                                     <div class="feature-help">用一个或多个“替换字体”里的图样替换“被替换字体”的同名字符，结果实时同步至顶部预览。</div>
-                                    <div class="replace-toolbar">
-                                        <button class="btn btn-sm btn-outline" type="button" onclick="executeFontReplacement(this)">执行字体替换</button>
-                                        <button class="btn btn-sm btn-outline" type="button" onclick="downloadReplacementTarget()">下载被替换字体</button>
+                                    <div class="replace-toolbar" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                                        <button class="btn btn-sm btn-success" type="button" style="justify-content:center" onclick="executeFontReplacement(this)">执行字体替换</button>
+                                        <button class="btn btn-sm btn-outline" type="button" style="justify-content:center" onclick="downloadReplacementTarget()">下载被替换字体</button>
                                     </div>
                                     <div id="replacementTargetBox" class="empty-replace">还没有选择被替换字体</div>
                                     <div id="replacementFontList" class="empty-replace">还没有添加替换字体</div>
@@ -5191,29 +5200,29 @@ if(typeof define === 'function' && define.amd){
          ======================================================================= -->
     <div id="exportFxOverlay" class="export-fx-overlay" role="status" aria-live="polite" onclick="if(event.target===this)this.classList.remove('show')">
         <div class="export-card" onclick="event.stopPropagation()">
-            <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 310 210" fill="none" opacity="0.12">
-                <path d="M -10 175 Q 80 120, 165 162 T 320 135" stroke="#13191c" stroke-width="0.9"/>
-                <path d="M -10 182 Q 80 127, 165 169 T 320 142" stroke="#13191c" stroke-width="0.7"/>
-                <path d="M -10 189 Q 80 134, 165 176 T 320 149" stroke="#13191c" stroke-width="0.5"/>
+            <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 310 210" fill="none" opacity="0.14">
+                <path d="M -10 175 Q 80 120, 165 162 T 320 135" stroke="currentColor" stroke-width="0.9"/>
+                <path d="M -10 182 Q 80 127, 165 169 T 320 142" stroke="currentColor" stroke-width="0.7"/>
+                <path d="M -10 189 Q 80 134, 165 176 T 320 149" stroke="currentColor" stroke-width="0.5"/>
             </svg>
             <svg width="116" height="116" viewBox="0 0 120 120" style="display:block;margin:0 auto;position:relative;z-index:2">
                 <g class="export-orbit-spin">
-                    <circle cx="60" cy="60" r="46" fill="none" stroke="#13191c" stroke-width="0.9" stroke-dasharray="3 4"/>
-                    <circle cx="60" cy="14" r="3" fill="#13191c"/>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--ink-strong, #13191c)" stroke-width="0.9" stroke-dasharray="3 4"/>
+                    <circle cx="60" cy="14" r="3" fill="var(--ink-strong, #13191c)"/>
                     <circle cx="60" cy="106" r="2.2" fill="var(--accent)"/>
                 </g>
-                <circle cx="60" cy="60" r="32" fill="none" stroke="#13191c" stroke-width="0.6" opacity="0.4"/>
-                <path d="M54 78 V95 M60 80 V102 M66 78 V91" stroke="#13191c" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="60" cy="60" r="32" fill="none" stroke="var(--ink-strong, #13191c)" stroke-width="0.6" opacity="0.4"/>
+                <path d="M54 78 V95 M60 80 V102 M66 78 V91" stroke="var(--ink-strong, #13191c)" stroke-width="1.6" stroke-linecap="round"/>
                 <g class="export-star-pop">
-                    <path d="M60 12 Q64 56 108 60 Q64 64 60 108 Q56 64 12 60 Q56 56 60 12 Z" fill="#13191c"/>
+                    <path d="M60 12 Q64 56 108 60 Q64 64 60 108 Q56 64 12 60 Q56 56 60 12 Z" fill="var(--ink-strong, #13191c)"/>
                     <path d="M60 28 Q62.5 57.5 92 60 Q62.5 62.5 60 92 Q57.5 62.5 28 60 Q57.5 57.5 60 28 Z" fill="var(--accent)"/>
-                    <circle cx="60" cy="60" r="6" fill="#f2efe7"/>
-                    <circle cx="60" cy="60" r="2.4" fill="#13191c"/>
+                    <circle cx="60" cy="60" r="6" fill="var(--paper-elevated, #faf8f3)"/>
+                    <circle cx="60" cy="60" r="2.4" fill="var(--ink-strong, #13191c)"/>
                 </g>
             </svg>
             <div style="position:relative;z-index:2;margin-top:4px">
                 <span class="frame-num font-mono-num">导出完成</span>
-                <div id="exportFxName" class="font-editorial-cn" style="font-size:17px;font-weight:700;margin-top:8px;word-break:break-all">edited_font.ttf</div>
+                <div id="exportFxName" class="font-editorial-cn" style="font-size:17px;font-weight:700;margin-top:8px;word-break:break-all;color:var(--ink-strong)">edited_font.ttf</div>
                 <a id="exportFxDownloadBtn" class="cta-block" href="javascript:void(0)" download="edited_font.ttf" style="display:none;text-decoration:none;width:100%;height:34px;font-size:12px;margin-top:10px">⬇ 点击下载文件</a>
                 <button type="button" class="btn btn-sm btn-outline" style="width:100%;margin-top:6px" onclick="document.getElementById('exportFxOverlay').classList.remove('show')">继续编辑</button>
             </div>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <title>字体工坊 · V5.5（源码公开 · 个人免费 · 禁止倒卖）</title>
+    <title>字体工坊 · V6（源码公开 · 个人免费 · 禁止倒卖）</title>
     <meta name="theme-color" content="#f2efe7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2551,6 +2551,99 @@ if(typeof define === 'function' && define.amd){
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 8px;
+            flex-wrap: nowrap;
+        }
+        .specific-card-head > span {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .specific-head-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .specific-center-menu {
+            position: relative;
+        }
+        .specific-center-menu > summary {
+            list-style: none;
+            height: 28px;
+            padding: 0 9px;
+            border: 1px solid var(--line-strong);
+            background: var(--paper-elevated);
+            color: var(--ink-strong);
+            font-size: 11.5px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            user-select: none;
+            transition: border-color 140ms ease, background 140ms ease;
+        }
+        .specific-center-menu > summary::-webkit-details-marker { display: none; }
+        .specific-center-menu[open] > summary {
+            border-color: var(--ink-strong);
+            background: var(--paper-subtle);
+        }
+        .specific-center-pop {
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            min-width: 158px;
+            background: var(--paper-elevated);
+            border: 1.2px solid var(--ink-strong);
+            box-shadow: 3px 3px 0 var(--accent);
+            padding: 4px;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .specific-center-opt {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1px;
+            width: 100%;
+            padding: 6px 8px;
+            border: none;
+            background: transparent;
+            color: var(--ink-strong);
+            text-align: left;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+        }
+        .specific-center-opt small {
+            font-size: 10px;
+            font-weight: 400;
+            color: var(--ink-muted);
+        }
+        .specific-center-opt:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .btn-batch-accent {
+            height: 28px;
+            min-height: 28px;
+            padding: 0 9px;
+            border: 1.2px solid var(--accent) !important;
+            background: var(--accent-soft) !important;
+            color: var(--accent) !important;
+            font-weight: 600 !important;
+            box-shadow: 2px 2px 0 var(--accent);
+            white-space: nowrap;
+            word-break: keep-all;
+            flex-shrink: 0;
+        }
+        .btn-batch-accent.is-active {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+            box-shadow: 2px 2px 0 var(--ink-strong);
         }
         .specific-target-row {
             display: flex;
@@ -2737,7 +2830,7 @@ if(typeof define === 'function' && define.amd){
             display: flex;
             gap: 6px;
         }
-        .glyph-actions-sub .btn:first-child { flex: 1; justify-content: center; border-style: dashed; }
+        .glyph-actions-sub .btn:first-child { flex: 1; justify-content: center; }
 
         .empty-state,
         .empty-replace {
@@ -4852,10 +4945,22 @@ if(typeof define === 'function' && define.amd){
                                         <div class="char-specific">
                                             <div class="specific-card">
                                                 <div class="specific-card-head">
-                                                    <span style="font-size:12px;font-weight:600;color:var(--ink-strong)">作用对象（单个 / 分组 / 批量）</span>
-                                                    <div style="display:flex;gap:8px;align-items:center">
-                                                        <button type="button" class="link-action" onclick="centerQuotesToDigits()">引号按数字居中</button>
-                                                        <button class="btn btn-sm btn-outline" id="batchSpecificToggle" type="button" onclick="toggleBatchSpecific()">批量调整</button>
+                                                    <span style="font-size:12.5px;font-weight:600;color:var(--ink-strong)">作用对象</span>
+                                                    <div class="specific-head-actions">
+                                                        <details class="specific-center-menu" id="specificCenterMenu">
+                                                            <summary><span>居中对齐</span><span style="font-size:10px;opacity:0.7">▾</span></summary>
+                                                            <div class="specific-center-pop">
+                                                                <button type="button" class="specific-center-opt" onclick="centerQuotesToDigits();document.getElementById('specificCenterMenu')?.removeAttribute('open')">
+                                                                    <span>引号居中</span>
+                                                                    <small>仅中英文引号按数字居中</small>
+                                                                </button>
+                                                                <button type="button" class="specific-center-opt" onclick="centerPunctuationToDigits();document.getElementById('specificCenterMenu')?.removeAttribute('open')">
+                                                                    <span>标点居中</span>
+                                                                    <small>常用中英文标点按数字居中</small>
+                                                                </button>
+                                                            </div>
+                                                        </details>
+                                                        <button class="btn btn-sm btn-batch-accent" id="batchSpecificToggle" type="button" onclick="toggleBatchSpecific()"><span style="font-size:10px">✦</span><span>批量调整</span></button>
                                                     </div>
                                                 </div>
 
@@ -4889,7 +4994,7 @@ if(typeof define === 'function' && define.amd){
                                                 <div id="specificToast" class="specific-toast" role="status" aria-live="polite"></div>
 
                                                 <div class="specific-actions-row">
-                                                    <button class="btn btn-sm btn-success" style="flex:1" type="button" onclick="applySpecific()">应用到指定对象</button>
+                                                    <button class="btn btn-sm btn-success" style="flex:1" type="button" onclick="applySpecific()">应用</button>
                                                     <button class="btn btn-sm btn-outline" type="button" onclick="clearSpecific()">清除</button>
                                                 </div>
                                             </div>
@@ -5105,12 +5210,12 @@ if(typeof define === 'function' && define.amd){
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                                         <span>透明画板</span>
                                     </button>
-                                    <button class="btn btn-success" type="button" onclick="createSymbolGlyph()">
+                                    <button class="btn" type="button" onclick="createSymbolGlyph()">
                                         <span style="color:var(--accent);font-size:12px">✦</span>
                                         <span>新增符号</span>
                                     </button>
                                     <div class="glyph-actions-sub">
-                                        <button class="btn" type="button" onclick="openQuickMatch()">
+                                        <button class="btn btn-success" type="button" onclick="openQuickMatch()">
                                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                                             <span>快速匹配（PNG/SVG · Emoji）</span>
                                         </button>
@@ -5259,7 +5364,7 @@ if(typeof define === 'function' && define.amd){
                 <a href="https://github.com/satakeaya63-source/font-editor" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="text-decoration:none;flex-shrink:0">查看源码 ↗</a>
             </div>
             <div style="font-size:11px;color:var(--ink-muted);display:flex;align-items:center;justify-content:space-between;margin-top:8px">
-                <small id="appVersionBadge">V5.5（源码公开 · 个人免费 · 禁止倒卖）</small>
+                <small id="appVersionBadge">V6（源码公开 · 个人免费 · 禁止倒卖）</small>
                 <a href="javascript:void(0)" onclick="closeAtelierModal('contactModal');openLicense();" style="color:var(--accent)">查看许可</a>
             </div>
         </div>
@@ -5423,7 +5528,7 @@ if(typeof define === 'function' && define.amd){
             <div class="sheet-row">
                 <div>
                     <div class="sheet-row-title">版本更新日志与开源许可</div>
-                    <div class="sheet-row-desc">查看 V5.5 变更记录、第三方依赖与署名条款</div>
+                    <div class="sheet-row-desc">查看 V6 变更记录、第三方依赖与署名条款</div>
                 </div>
                 <div style="display:flex;gap:6px">
                     <button class="btn btn-sm btn-outline" type="button" onclick="closeAtelierModal('settingsModal');openChangelog();">📜 日志</button>
@@ -8248,7 +8353,7 @@ return ret;
             if (!targets.active) updateSpecificUI();
             if (targets.active) logStatus(`✅ 已清除${targets.label}的指定调整，共 ${targets.chars.length} 个字符`, 'success');
         }
-        function centerQuotesToDigits() {
+        function centerCharsToDigits(charSet, labelName, emptyMsg) {
             if (!state.font) return alert(uiText('请先导入字体'));
             const font = state.font, upm = font.unitsPerEm || 1000;
             const excluded = v5GlobalExcludeCodes();
@@ -8269,8 +8374,8 @@ return ret;
             if (!digits.length) return alert(uiText('当前字体没有可作基准的数字字形'));
             const reference = digits.reduce((a, b) => a + b, 0) / digits.length;
             let count = 0;
-            // ponytail: 只改目标引号的上下偏移；保留用户已有的大小、颜色等指定调整。
-            for (const ch of '“”‘’「」『』«»‹›"\'＂＇') {
+            // ponytail: 只改目标字符的上下偏移；保留用户已有的大小、颜色等指定调整。
+            for (const ch of charSet) {
                 const own = center(ch);
                 if (own === null) continue;
                 const existing = state.specific[ch] || {};
@@ -8279,10 +8384,19 @@ return ret;
                 state.specific[ch] = { ...existing, baseline: Math.round(baseline * 100) / 100 };
                 count++;
             }
-            if (!count) return alert(uiText('当前字体没有可调整的引号字形'));
+            if (!count) return alert(uiText(emptyMsg));
             updateSpecificUI(); renderAll();
-            logStatus(`${uiText('已按数字字形居中')} ${count} ${uiText('个引号')}`, 'success');
+            const msg = `${uiText('已按数字字形居中')} ${count} ${uiText(labelName)}`;
+            logStatus(msg, 'success');
+            window.atelierToast?.(msg);
         }
+        function centerQuotesToDigits() {
+            return centerCharsToDigits('“”‘’「」『』«»‹›"\'＂＇', '个引号', '当前字体没有可调整的引号字形');
+        }
+        function centerPunctuationToDigits() {
+            return centerCharsToDigits('，。、；：？！…—～·《》〈〉（）【】〔〕「」『』“”‘’,.!?;:()[]"\'＂＇«»‹›-', '个标点符号', '当前字体没有可调整的标点字形');
+        }
+        window.centerPunctuationToDigits = centerPunctuationToDigits;
 
         function updateSpecificUI() {
             const ch = singleCharacter($('specificChar').value);
@@ -13767,6 +13881,9 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
         // ===== 更新日志 =====
         // ponytail: 新公告独立首块，历史版本原样保留。
         const CHANGELOG = [
+            { ver: 'V6', date: '2026.12.18', items: [
+                '史诗级更新！拖延症了三个月终于优化了UI，泪目。下一个任务是做app，敬请期待。',
+            ] },
             { ver: 'V5.5', date: '2026.11.22', items: [
                 '替换「韩语」现在只换韩文（谚文），不会再连汉字一起换掉；想连韩语里的汉字一起换，就写「替换：韩语汉字」——网页版在替换字体的「筛选」里勾上「汉字（Hanja）」也一样。',
                 '修复了调大小后行高不跟着变的问题：现在调大调小时，行距、上下沿和字宽会按同一比例一起变，换到阅读软件里不会再出现字挤在一起或空隙过大。',
@@ -15069,7 +15186,15 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
 
         function toggleBatchSpecific() {
             const panel = $('batchSpecificPanel'); panel.classList.toggle('active');
-            $('batchSpecificToggle').textContent = panel.classList.contains('active') ? '收起批量调整' : '批量调整';
+            const btn = $('batchSpecificToggle');
+            const isOpen = panel.classList.contains('active');
+            if (btn) {
+                btn.classList.toggle('is-active', isOpen);
+                btn.innerHTML = isOpen
+                    ? '<span style="font-size:10px">✦</span><span>收起批量</span>'
+                    : '<span style="font-size:10px">✦</span><span>批量调整</span>';
+            }
+            if (isOpen) $('batchSpecificChars')?.focus();
         }
         function v5SpecificControlValues() {
             return specificControlValues();
@@ -16282,7 +16407,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             }
 
             // Wrap applySpecific / clearSpecific / addGlyph / removeGlyph so undo catches them
-            ['applySpecific', 'clearSpecific', 'applyBatchSpecific', 'clearBatchSpecific', 'centerQuotesToDigits', 'removeGlyph', 'moveGlyph'].forEach(fnName => {
+            ['applySpecific', 'clearSpecific', 'applyBatchSpecific', 'clearBatchSpecific', 'centerQuotesToDigits', 'centerPunctuationToDigits', 'removeGlyph', 'moveGlyph'].forEach(fnName => {
                 const orig = window[fnName];
                 if (typeof orig === 'function') {
                     window[fnName] = function(...args) {
@@ -16292,6 +16417,10 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                         return res;
                     };
                 }
+            });
+            document.addEventListener('click', (e) => {
+                const menu = $id('specificCenterMenu');
+                if (menu && menu.open && !menu.contains(e.target)) menu.removeAttribute('open');
             });
 
             // Initialize slider visuals & history state

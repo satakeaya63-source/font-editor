@@ -2763,7 +2763,8 @@ if(typeof define === 'function' && define.amd){
             gap: 8px;
             margin-bottom: 8px;
         }
-        .glyph-item .preview-img {
+        .glyph-item .preview-img,
+        #glyphEditModal .preview-img {
             width: 44px;
             height: 44px;
             flex-shrink: 0;
@@ -2776,13 +2777,15 @@ if(typeof define === 'function' && define.amd){
             position: relative;
             overflow: hidden;
         }
-        .glyph-item .preview-img img {
+        .glyph-item .preview-img img,
+        #glyphEditModal .preview-img img {
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
             padding: 2px;
         }
-        .glyph-item .preview-img .px-info {
+        .glyph-item .preview-img .px-info,
+        #glyphEditModal .preview-img .px-info {
             position: absolute;
             bottom: 0;
             right: 0;
@@ -2891,11 +2894,15 @@ if(typeof define === 'function' && define.amd){
         .glyph-color-details > summary::after { content: '▾'; font-size: 11px; transition: transform 140ms ease; }
         .glyph-color-details[open] > summary::after { transform: rotate(180deg); }
         .glyph-color-group {
-            display: grid;
-            grid-template-columns: 30px minmax(0, 1fr);
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             align-items: center;
             margin-top: 8px;
+        }
+        .glyph-color-group .glyph-color-fields {
+            flex: 1 1 220px;
+            min-width: 0;
         }
         .glyph-color-group input[type="color"] {
             width: 30px;
@@ -3810,6 +3817,293 @@ if(typeof define === 'function' && define.amd){
             border-color: var(--ink-strong);
         }
 
+        /* Editorial Segmented Pill Controls (Layer / Shape / Select inside 原始编辑) */
+        .origin-seg-group {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid var(--line-strong);
+            background: var(--paper);
+            border-radius: 1px;
+            overflow: hidden;
+        }
+        .origin-seg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 25px;
+            padding: 0 8px;
+            border: none;
+            border-right: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink-muted);
+            font-size: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 140ms ease, color 140ms ease;
+        }
+        .origin-seg-btn:last-child { border-right: none; }
+        .origin-seg-btn:hover { color: var(--ink-strong); background: var(--paper-subtle); }
+        .origin-seg-btn.active {
+            background: var(--ink-strong);
+            color: var(--paper);
+            font-weight: 600;
+        }
+
+        /* Press-and-Drag Color Magnifier Loupe (原始编辑 & Universal Eyedropper) */
+        .color-loupe {
+            position: fixed;
+            z-index: 260;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            pointer-events: none;
+            transform: translate(-50%, -100%);
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.28));
+        }
+        .color-loupe.active { display: flex; }
+        .color-loupe-ring {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            border: 5px solid #000000;
+            box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px var(--ink-strong);
+            overflow: hidden;
+            position: relative;
+            background: #ffffff;
+        }
+        .color-loupe-ring canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: pixelated;
+        }
+        .color-loupe-cross {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 12px;
+            height: 12px;
+            transform: translate(-50%, -50%);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 0 1px #13191c;
+            pointer-events: none;
+        }
+        .color-loupe-hex {
+            padding: 2px 7px;
+            background: var(--ink-strong);
+            color: #ffffff;
+            font-size: 10.5px;
+            font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+            letter-spacing: 0.04em;
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+
+        /* Universal Eyedropper Button & Mobile Preview Sampler Overlay */
+        .eyedropper-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 26px;
+            padding: 0 8px;
+            border: 1px solid var(--line-strong);
+            background: var(--paper-elevated);
+            color: var(--ink);
+            font-size: 11px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 140ms ease;
+        }
+        .eyedropper-btn:hover { border-color: var(--accent); color: var(--accent); }
+        #universalEyedropperOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 250;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background: rgba(15, 20, 23, 0.56);
+            backdrop-filter: blur(2px);
+            padding: 18px 14px;
+            touch-action: none;
+        }
+        #universalEyedropperOverlay.active { display: flex; }
+        .uni-eye-card {
+            width: min(440px, 100%);
+            background: var(--paper-elevated);
+            border: 1px solid var(--ink-strong);
+            box-shadow: 4px 4px 0 var(--accent);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        .uni-eye-canvas {
+            width: 100%;
+            height: 230px;
+            background: #ffffff;
+            border: 1px solid var(--line-strong);
+            cursor: crosshair;
+            touch-action: none;
+            display: block;
+        }
+
+        /* Collapsible & Long-Press Drag-Sortable Glyph List */
+        .glyph-list-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 2px 0 8px;
+            font-size: 11px;
+            color: var(--ink-muted);
+        }
+        .glyph-drag-grip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 36px;
+            color: var(--ink-faint);
+            cursor: grab;
+            flex-shrink: 0;
+            touch-action: none;
+            user-select: none;
+        }
+        .glyph-drag-grip:active { cursor: grabbing; color: var(--accent); }
+        .glyph-item {
+            transition: box-shadow 150ms ease, border-color 150ms ease, transform 150ms ease;
+        }
+        .glyph-item.is-dragging {
+            border-color: var(--accent) !important;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), 3px 3px 0 var(--accent);
+            transform: scale(1.01);
+            position: relative;
+            z-index: 12;
+        }
+        .glyph-item.drag-over {
+            border-top: 2px solid var(--accent);
+        }
+        .glyph-collapse-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink-muted);
+            font-size: 11px;
+            cursor: pointer;
+            transition: transform 160ms ease, color 140ms ease;
+        }
+        .glyph-collapse-btn:hover { color: var(--ink-strong); border-color: var(--ink-strong); }
+        .glyph-item.is-collapsed .glyph-collapse-btn { transform: rotate(-90deg); }
+        .glyph-item.is-collapsed .glyph-card-body { display: none; }
+        .glyph-item.is-collapsed .glyph-card-top { margin-bottom: 0; }
+        .glyph-summary-meta {
+            font-size: 10.5px;
+            color: var(--ink-muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* New/Edit Glyph Popup Modal (keeps top preview visible in light scrim!) */
+        #glyphEditModal {
+            background: rgba(16, 20, 22, 0.28);
+            backdrop-filter: none;
+        }
+        #glyphEditModal .modal {
+            max-width: 480px;
+            max-height: 76dvh;
+            border-top: 2px solid var(--ink-strong);
+        }
+
+        /* Custom Locally Saved Preview Text Presets */
+        .preset-bar-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--line);
+        }
+        .preset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 185px;
+            overflow-y: auto;
+        }
+        .preset-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+        .preset-item.is-default {
+            border-style: dashed;
+        }
+        .preset-item-main {
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+        .preset-item-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink-strong);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .preset-item-preview {
+            font-size: 11px;
+            color: var(--ink-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+        .preset-item-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .preset-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 5px;
+            border: 1px solid var(--line);
+            background: var(--paper-elevated);
+            color: var(--ink-muted);
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .preset-mini-btn:hover { border-color: var(--ink-strong); color: var(--ink-strong); }
+        .preset-form {
+            display: none;
+            margin-top: 8px;
+            padding: 9px 10px;
+            background: var(--paper);
+            border: 1px solid var(--ink-strong);
+            box-shadow: 2px 2px 0 var(--accent);
+        }
+        .preset-form.open { display: block; }
+
         /* Other V5 Modal Layouts */
         .quickmatch-cols { display: flex; gap: 10px; flex-wrap: wrap; }
         .quickmatch-cols > div { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; }
@@ -4451,7 +4745,13 @@ if(typeof define === 'function' && define.amd){
                                                 <div class="ink-studio-card" id="globalInkStudio">
                                                     <div class="ink-studio-head">
                                                         <span>调墨台 · 精选版画墨色</span>
-                                                        <button type="button" class="link-action" data-reset-ink="global">恢复纯黑</button>
+                                                        <div style="display:inline-flex;align-items:center;gap:8px">
+                                                            <button type="button" class="eyedropper-btn" onclick="openUniversalEyedropper(hex => window.__pickInkColor?.('global', hex))" title="吸管取色">
+                                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>
+                                                                <span>吸管</span>
+                                                            </button>
+                                                            <button type="button" class="link-action" data-reset-ink="global">恢复纯黑</button>
+                                                        </div>
                                                     </div>
                                                     <div class="ink-wells" data-ink-wells="global" role="group" aria-label="预设墨色">
                                                         <button type="button" class="ink-well active" style="background:#000000" data-hex="#000000" title="纯墨黑"></button>
@@ -4692,7 +4992,13 @@ if(typeof define === 'function' && define.amd){
                                                     <div class="ink-studio-card" id="specificInkStudio">
                                                         <div class="ink-studio-head">
                                                             <span>指定字符调墨台</span>
-                                                            <button type="button" class="link-action" data-reset-ink="specific">恢复纯黑</button>
+                                                            <div style="display:inline-flex;align-items:center;gap:8px">
+                                                                <button type="button" class="eyedropper-btn" onclick="openUniversalEyedropper(hex => window.__pickInkColor?.('specific', hex))" title="吸管取色">
+                                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>
+                                                                    <span>吸管</span>
+                                                                </button>
+                                                                <button type="button" class="link-action" data-reset-ink="specific">恢复纯黑</button>
+                                                            </div>
                                                         </div>
                                                         <div class="ink-wells" data-ink-wells="specific" role="group" aria-label="预设墨色">
                                                             <button type="button" class="ink-well active" style="background:#000000" data-hex="#000000" title="纯墨黑"></button>
@@ -4960,12 +5266,27 @@ if(typeof define === 'function' && define.amd){
                 <button class="icon-btn" type="button" onclick="closeAtelierModal('previewTextModal')" aria-label="关闭">✕</button>
             </div>
             <textarea id="previewText" rows="3" style="width:100%;font-size:15px;line-height:1.6">我的爱 字体编辑 ❅ 测试</textarea>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-                <button class="chip-btn preview-preset-btn" type="button" data-text="我的爱 字体编辑 ❅ 测试">默认样字</button>
-                <button class="chip-btn preview-preset-btn" type="button" data-text="AaBbCc 永和九年 123">A 字加粗测试</button>
-                <button class="chip-btn preview-preset-btn" type="button" data-text="山川异域，风月同天&#10;行距放大自动缩小适配&#10;0123456789 ❅ ✦">多行溢出测试</button>
-                <button class="chip-btn preview-preset-btn" type="button" data-text="永和九年 岁在癸丑 12:30">中数混排</button>
+
+            <div class="preset-bar-head">
+                <span style="font-size:12px;font-weight:600;color:var(--ink-strong)">预览文本样式（存本地）</span>
+                <div style="display:inline-flex;gap:6px">
+                    <button class="btn btn-sm btn-outline" type="button" onclick="applyDefaultPreviewPreset()">默认样式</button>
+                    <button class="btn btn-sm btn-success" type="button" onclick="openPreviewPresetForm()">＋ 新建</button>
+                </div>
             </div>
+
+            <div class="preset-form" id="previewPresetForm">
+                <div style="font-size:11.5px;font-weight:600;color:var(--ink-strong);margin-bottom:6px" id="previewPresetFormTitle">新建自定义样式</div>
+                <input type="text" id="previewPresetNameInput" class="hairline-input" placeholder="输入样式名称（如：古风诗词 / 英文对照）" maxlength="24" style="margin-bottom:6px">
+                <textarea id="previewPresetTextInput" rows="2" style="width:100%;font-size:13px;line-height:1.5" placeholder="输入该样式的预览文字内容"></textarea>
+                <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:8px">
+                    <button class="btn btn-sm btn-outline" type="button" onclick="closePreviewPresetForm()">取消</button>
+                    <button class="btn btn-sm btn-success" type="button" onclick="savePreviewPresetForm()">保存样式</button>
+                </div>
+            </div>
+
+            <div class="preset-list" id="previewPresetList"></div>
+
             <div class="modal-actions">
                 <button class="cta-block" style="width:100%" type="button" onclick="closeAtelierModal('previewTextModal')">完成并返回预览</button>
             </div>
@@ -5293,19 +5614,23 @@ if(typeof define === 'function' && define.amd){
             </div>
             <div class="draw-tools">
                 <label>颜色 <input type="color" id="drawColor" value="#000000" style="width:26px;height:24px;padding:0;border:none;background:transparent"></label>
-                <label style="flex:1;min-width:110px">粗细 <input type="range" id="drawSize" min="1" max="20" value="4" class="atelier-slider" style="height:20px"><span class="val font-mono-num" id="drawSizeVal">4</span></label>
+                <button class="eyedropper-btn" type="button" onclick="openUniversalEyedropper(hex => { const el=document.getElementById('drawColor'); if(el){ el.value=hex; el.dispatchEvent(new Event('input',{bubbles:true})); } })" title="吸管取色">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>
+                    <span>吸管</span>
+                </button>
+                <label style="flex:1;min-width:100px">粗细 <input type="range" id="drawSize" min="1" max="20" value="4" class="atelier-slider" style="height:20px"><span class="val font-mono-num" id="drawSizeVal">4</span></label>
                 <label>宽 <input type="number" id="drawWidth" value="200" style="width:52px;padding:2px 4px"></label>
                 <label>高 <input type="number" id="drawHeight" value="200" style="width:52px;padding:2px 4px"></label>
                 <button class="btn btn-sm btn-outline" type="button" onclick="resizeDrawCanvas()">调整</button>
-                <button class="btn btn-sm btn-outline" type="button" onclick="undoDraw()" title="撤回">↩️</button>
-                <button class="btn btn-sm btn-outline" type="button" onclick="clearDrawCanvas()" title="清空">🗑️</button>
+                <button class="btn btn-sm btn-outline" type="button" onclick="undoDraw()" title="撤回">↩</button>
+                <button class="btn btn-sm btn-outline" type="button" onclick="clearDrawCanvas()" title="清空">清空</button>
             </div>
             <div class="canvas-draw-wrap"><canvas id="drawCanvas" width="200" height="200"></canvas></div>
             <div class="modal-actions"><button class="btn btn-outline" type="button" onclick="closeDrawModal()">取消</button><button class="btn btn-success" type="button" onclick="confirmDraw()">确认加入修符</button></div>
         </div>
     </div>
 
-    <!-- 重构版移动端三层「原始编辑」Studio (All Original IDs 100% Preserved + Redo + Unified Sliders & SVG Icons!) -->
+    <!-- 重构版移动端三层「原始编辑」Studio (All Original IDs 100% Preserved + Redo + Unified Segmented Layer/Shape + Press-Drag Loupe!) -->
     <div class="modal-overlay" id="originEditModal">
         <div class="modal">
             <div class="origin-studio-head">
@@ -5330,11 +5655,16 @@ if(typeof define === 'function' && define.amd){
             <div class="origin-stage-area">
                 <div class="origin-float-bar">
                     <div class="origin-float-group">
-                        <select id="originLayerSelect" aria-label="当前图层">
+                        <select id="originLayerSelect" aria-label="当前图层" style="display:none">
                             <option value="original">原字层（可编辑）</option>
                             <option value="repair">修符层（可编辑）</option>
                             <option value="extra">新建图层（可移动）</option>
                         </select>
+                        <div class="origin-seg-group" id="originLayerPills" role="radiogroup" aria-label="当前图层">
+                            <button type="button" class="origin-seg-btn" data-layer-val="original" onclick="setOriginLayerPill('original')">原字层</button>
+                            <button type="button" class="origin-seg-btn active" data-layer-val="repair" onclick="setOriginLayerPill('repair')">修符层</button>
+                            <button type="button" class="origin-seg-btn" data-layer-val="extra" onclick="setOriginLayerPill('extra')">新建图层</button>
+                        </div>
                         <label><input type="checkbox" id="originShowRef" checked> 50%原字</label>
                         <label><input type="checkbox" id="originShowBounds" checked> 边界框</label>
                     </div>
@@ -5383,13 +5713,16 @@ if(typeof define === 'function' && define.amd){
 
                 <!-- Select / Lasso -->
                 <div id="origCtxSelect" class="origin-ctx-panel">
-                    <label style="display:inline-flex;align-items:center;gap:4px">选区
-                        <select id="selectMode" style="padding:2px 6px;font-size:11.5px">
-                            <option value="new">新建</option>
-                            <option value="add">增加</option>
-                            <option value="subtract">减少</option>
-                        </select>
-                    </label>
+                    <select id="selectMode" style="display:none">
+                        <option value="new">新建</option>
+                        <option value="add">增加</option>
+                        <option value="subtract">减少</option>
+                    </select>
+                    <div class="origin-seg-group" id="selectModePills" role="radiogroup" aria-label="选区模式">
+                        <button type="button" class="origin-seg-btn active" data-sel-val="new" onclick="setOriginSelectModePill('new')">新建选区</button>
+                        <button type="button" class="origin-seg-btn" data-sel-val="add" onclick="setOriginSelectModePill('add')">增加</button>
+                        <button type="button" class="origin-seg-btn" data-sel-val="subtract" onclick="setOriginSelectModePill('subtract')">减少</button>
+                    </div>
                     <button class="btn btn-sm btn-outline" type="button" onclick="newLayerFromSelection()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="12" height="12"/><rect x="9" y="9" width="12" height="12"/></svg><span>提取新层</span></button>
                     <button class="btn btn-sm btn-outline" type="button" onclick="clearOriginSelection()">取消选区</button>
                 </div>
@@ -5397,15 +5730,19 @@ if(typeof define === 'function' && define.amd){
                 <!-- Shape -->
                 <div id="origCtxShape" class="origin-ctx-panel">
                     <button type="button" class="origin-color-orb" title="调色盘" onclick="document.getElementById('originColorDrawer').classList.toggle('open')"></button>
-                    <label style="display:inline-flex;align-items:center;gap:4px">形状
-                        <select id="originShapeType" style="padding:2px 6px;font-size:11.5px">
-                            <option value="rect">长方形</option>
-                            <option value="square">正方形</option>
-                            <option value="ellipse">椭圆</option>
-                            <option value="circle">圆形</option>
-                        </select>
-                    </label>
-                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="originShapeFill" checked> 填充</label>
+                    <select id="originShapeType" style="display:none">
+                        <option value="rect">长方形</option>
+                        <option value="square">正方形</option>
+                        <option value="ellipse">椭圆</option>
+                        <option value="circle">圆形</option>
+                    </select>
+                    <div class="origin-seg-group" id="originShapePills" role="radiogroup" aria-label="形状类型">
+                        <button type="button" class="origin-seg-btn active" data-shape-val="rect" onclick="setOriginShapePill('rect')"><svg width="12" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1.5" width="12" height="7"/></svg><span>矩形</span></button>
+                        <button type="button" class="origin-seg-btn" data-shape-val="square" onclick="setOriginShapePill('square')"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="1.5" width="9" height="9"/></svg><span>正方</span></button>
+                        <button type="button" class="origin-seg-btn" data-shape-val="ellipse" onclick="setOriginShapePill('ellipse')"><svg width="13" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="7" cy="5" rx="6" ry="3.5"/></svg><span>椭圆</span></button>
+                        <button type="button" class="origin-seg-btn" data-shape-val="circle" onclick="setOriginShapePill('circle')"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4.5"/></svg><span>正圆</span></button>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:auto"><input type="checkbox" id="originShapeFill" checked> 填充</label>
                 </div>
             </div>
 
@@ -5416,6 +5753,7 @@ if(typeof define === 'function' && define.amd){
                     <div style="display:flex;align-items:center;gap:6px">
                         <input type="color" id="originColor" value="#000000" style="width:24px;height:20px;padding:0;border:none;background:transparent">
                         <input type="text" id="originHex" value="#000000" maxlength="7" style="width:68px;padding:2px 5px;font-family:monospace;font-size:11.5px">
+                        <button type="button" class="eyedropper-btn" style="height:22px;padding:0 6px" onclick="setOriginTool('eyedropper');document.getElementById('originColorDrawer').classList.remove('open');window.atelierToast?.('在画布上长按拖动即可吸取任意颜色')">吸管</button>
                         <button type="button" class="link-action" onclick="document.getElementById('originColorDrawer').classList.remove('open')">收起</button>
                     </div>
                 </div>
@@ -5440,6 +5778,49 @@ if(typeof define === 'function' && define.amd){
                 <button class="studio-tool-btn" id="toolShape" type="button" onclick="setOriginTool('shape')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 3 21 12 12 21 3 12"/></svg></span><span>形状</span></button>
                 <button class="studio-tool-btn" id="toolSmudge" type="button" onclick="setOriginTool('smudge')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2 3.5-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7.5-6-11Z"/><path d="M9.5 14.5c.3 1.5 1.5 2.5 3 2.5"/></svg></span><span>涂抹</span></button>
                 <button class="studio-tool-btn" id="toolEyedropper" type="button" onclick="setOriginTool('eyedropper')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg></span><span>吸管</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Magnifier Loupe for Press-and-Drag Eyedropper -->
+    <div id="colorLoupe" class="color-loupe" aria-hidden="true">
+        <div class="color-loupe-ring" id="colorLoupeRing">
+            <canvas id="colorLoupeCanvas" width="84" height="84"></canvas>
+            <div class="color-loupe-cross"></div>
+        </div>
+        <div class="color-loupe-hex" id="colorLoupeHex">#000000</div>
+    </div>
+
+    <!-- Universal Touch-Drag Eyedropper Overlay (Mobile & Cross-Browser Sampler over Live Preview) -->
+    <div id="universalEyedropperOverlay" role="dialog" aria-modal="true" aria-label="吸管取色">
+        <div class="uni-eye-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <strong style="font-size:13.5px;color:var(--ink-strong)">吸管取色 · 长按拖动预览取色</strong>
+                <button class="icon-btn" type="button" onclick="closeUniversalEyedropper()" aria-label="关闭">✕</button>
+            </div>
+            <div class="feature-help" style="margin:0">在下方画布上按住并移动手指，上方放大镜会实时显示正在吸取的颜色，松手即选中。</div>
+            <canvas id="uniEyeCanvas" class="uni-eye-canvas" width="420" height="230"></canvas>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="display:inline-flex;align-items:center;gap:7px">
+                    <span id="uniEyeSwatch" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink-strong);background:#000000;display:inline-block"></span>
+                    <span id="uniEyeHexLabel" class="font-mono-num" style="font-size:12.5px;font-weight:600">#000000</span>
+                </div>
+                <button class="btn btn-sm btn-outline" type="button" onclick="closeUniversalEyedropper()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增/编辑修符弹窗 (New Glyph Popup Modal — keeps top preview visible!) -->
+    <div class="modal-overlay" id="glyphEditModal" role="dialog" aria-modal="true" aria-labelledby="glyphEditModalTitle" onclick="if(event.target===this)closeGlyphEditModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h2 id="glyphEditModalTitle">修符设置</h2>
+                <button class="icon-btn" type="button" onclick="closeGlyphEditModal()" aria-label="关闭">✕</button>
+            </div>
+            <div id="glyphEditModalBody"></div>
+            <div class="modal-actions" style="justify-content:space-between">
+                <button class="btn btn-sm btn-outline" id="glyphEditDeleteBtn" type="button" style="color:#b91c1c;border-color:#fca5a5">删除此修符</button>
+                <button class="btn btn-sm btn-success" type="button" onclick="closeGlyphEditModal()">完成</button>
             </div>
         </div>
     </div>
@@ -7943,6 +8324,7 @@ return ret;
         function importImages(event) {
             const files = event.target.files;
             if (!files.length) return;
+            const openPopupAfter = files.length === 1;
             for (const file of files) {
                 if (!(String(file.type || '').startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|svg|heic|heif|avif)$/i.test(file.name))) {
                     logStatus(`❌ “${file.name}”不是支持的图片或 SVG 文件`, 'error');
@@ -7956,7 +8338,7 @@ return ret;
                         img.onload = function() {
                             addGlyph({ imgData: dataURL, width: img.width, height: img.height, char: '',
                                 size: 48, letterSpacing: 0, xOffset: 0, yOffset: 0, color: '#000000',
-                                fine: 50, brightness: 100, hue: 0, isSymbol: false });
+                                fine: 50, brightness: 100, hue: 0, isSymbol: false }, { openModal: openPopupAfter });
                         };
                         img.onerror = function() {
                             try {
@@ -7967,7 +8349,7 @@ return ret;
                                     addGlyph({ imgData: url, width: img2.width, height: img2.height,
                                         char: '', size: 48, letterSpacing: 0, xOffset: 0,
                                         yOffset: 0, color: '#000000', fine: 50, brightness: 100,
-                                        hue: 0, isSymbol: false });
+                                        hue: 0, isSymbol: false }, { openModal: openPopupAfter });
                                 };
                                 img2.onerror = function() { URL.revokeObjectURL(url); logStatus(`❌ SVG“${file.name}”无法解码`, 'error'); };
                                 img2.src = url;
@@ -7979,7 +8361,7 @@ return ret;
                         img.onload = function() {
                             addGlyph({ imgData: dataURL, width: img.width, height: img.height, char: '',
                                 size: 48, letterSpacing: 0, xOffset: 0, yOffset: 0, color: '#000000',
-                                fine: 50, brightness: 100, hue: 0, isSymbol: false });
+                                fine: 50, brightness: 100, hue: 0, isSymbol: false }, { openModal: openPopupAfter });
                         };
                         img.onerror = function() { logStatus(`❌ 图片“${file.name}”无法解码`, 'error'); };
                         img.src = dataURL;
@@ -8022,7 +8404,7 @@ return ret;
                     const dataURL = canvas.toDataURL('image/png');
                     addGlyph({ imgData: dataURL, width: size, height: size, char: targetChar, size: 48,
                         letterSpacing: 0, xOffset: 0, yOffset: 0, color: '#000000', fine: 50, brightness: 100,
-                        hue: 0, isSymbol: !colorful });
+                        hue: 0, isSymbol: !colorful }, { openModal: true });
                     logStatus(`✅ 新建符号: "${symbol}" → "${target}"`, 'success');
                 });
             });
@@ -8069,7 +8451,7 @@ return ret;
                 rotate: clamp(Number(value?.rotate) || 0, -180, 180) };
         }
 
-        function addGlyph(data) {
+        function addGlyph(data, opts = null) {
             const id = ++state._glyphId;
             const glyph = { id, char: singleCharacter(data.char) || '', imgData: data.imgData,
                 width: data.width ?? 48, height: data.height ?? 48, size: data.size ?? 48,
@@ -8093,10 +8475,12 @@ return ret;
             renderGlyphList();
             renderAll();
             v5RefreshSpecificTargets();
+            if (opts && opts.openModal) openGlyphEditModal(glyph.id);
             return glyph;
         }
 
         function removeGlyph(id) {
+            if (_activeGlyphModalId === id) closeGlyphEditModal();
             state.glyphs = state.glyphs.filter(g => g.id !== id);
             renderGlyphList();
             renderAll();
@@ -8104,13 +8488,13 @@ return ret;
         }
 
         function showGlyphTargetError(id, invalid) {
-            const input = document.querySelector(`.glyph-target-input[data-id="${id}"]`);
-            const error = document.querySelector(`.glyph-target-error[data-id="${id}"]`);
-            if (input) {
+            document.querySelectorAll(`.glyph-target-input[data-id="${id}"]`).forEach(input => {
                 input.classList.toggle('invalid', invalid);
                 input.setAttribute('aria-invalid', String(invalid));
-            }
-            if (error) error.classList.toggle('active', invalid);
+            });
+            document.querySelectorAll(`.glyph-target-error[data-id="${id}"]`).forEach(error => {
+                error.classList.toggle('active', invalid);
+            });
         }
 
         let v5GlyphTargetRefreshTimer;
@@ -8126,14 +8510,21 @@ return ret;
                 if (input) {
                     input.value = glyph.char;
                     showGlyphTargetError(glyph.id, true);
-                    document.querySelector(`.glyph-target-error[data-id="${glyph.id}"]`).textContent = '每次只能输入一个字符或符号';
+                    document.querySelectorAll(`.glyph-target-error[data-id="${glyph.id}"]`).forEach(el => { el.textContent = '每次只能输入一个字符或符号'; });
                 }
                 return false;
             }
             glyph.char = char || '';
+            document.querySelectorAll(`.glyph-target-input[data-id="${glyph.id}"]`).forEach(el => {
+                if (el !== input) el.value = glyph.char;
+            });
             if (input) {
                 showGlyphTargetError(glyph.id, !char);
-                document.querySelector(`.glyph-target-error[data-id="${glyph.id}"]`).textContent = '请选择要替换或新增的字符/符号';
+                document.querySelectorAll(`.glyph-target-error[data-id="${glyph.id}"]`).forEach(el => { el.textContent = '请选择要替换或新增的字符/符号'; });
+            }
+            if (_activeGlyphModalId === glyph.id) {
+                const titleEl = $('glyphEditModalTitle');
+                if (titleEl) titleEl.textContent = glyph.char ? `修符设置 · 「${glyph.char}」` : '新建修符设置';
             }
             renderAll();
             if (input) { clearTimeout(v5GlyphTargetRefreshTimer); v5GlyphTargetRefreshTimer = setTimeout(v5RefreshSpecificTargets, 180); }
@@ -8147,7 +8538,16 @@ return ret;
             if (key === 'char') { setGlyphTarget(g, value); return; }
             g[key] = value;
             if (key === 'imgData') { delete g._image; delete g._imageSource; }
+            const metaEl = document.querySelector(`.glyph-summary-meta[data-id="${id}"]`);
+            if (metaEl) metaEl.textContent = glyphSummaryText(g);
             renderAll();
+        }
+
+        function glyphSummaryText(g) {
+            const parts = [`大小 ${g.size}`];
+            if (g.exportAsColor) parts.push('彩图');
+            if (g.hue) parts.push(`色相 ${g.hue}°`);
+            return parts.join(' · ');
         }
 
         function moveGlyph(id, action) {
@@ -8159,8 +8559,271 @@ return ret;
             requestAnimationFrame(() => document.querySelector(`.glyph-item[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }));
         }
 
+        function toggleGlyphCollapse(id) {
+            const g = state.glyphs.find(item => item.id === id);
+            if (!g) return;
+            g._collapsed = !g._collapsed;
+            const card = document.querySelector(`.glyph-item[data-id="${id}"]`);
+            if (card) {
+                card.classList.toggle('is-collapsed', Boolean(g._collapsed));
+                const btn = card.querySelector('.glyph-collapse-btn');
+                if (btn) btn.setAttribute('aria-expanded', String(!g._collapsed));
+            }
+            syncGlyphCollapseAllBtn();
+        }
+
+        function toggleAllGlyphsCollapse() {
+            const allCollapsed = state.glyphs.length > 0 && state.glyphs.every(g => g._collapsed);
+            state.glyphs.forEach(g => { g._collapsed = !allCollapsed; });
+            renderGlyphList();
+        }
+
+        function syncGlyphCollapseAllBtn() {
+            const btn = $('btnToggleAllGlyphs');
+            if (!btn) return;
+            const allCollapsed = state.glyphs.length > 0 && state.glyphs.every(g => g._collapsed);
+            btn.textContent = allCollapsed ? '全部展开' : '全部折叠';
+        }
+        window.toggleGlyphCollapse = toggleGlyphCollapse;
+        window.toggleAllGlyphsCollapse = toggleAllGlyphsCollapse;
+
         function setupGlyphColorSync(glyphId, pickerId, rId, gId, bId, hexId) {
             syncColorGroup(pickerId, rId, gId, bId, hexId, (hex) => { updateGlyph(glyphId, 'color', hex); });
+        }
+
+        function pickGlyphColorWithEyedropper(glyphId, pickerId) {
+            openUniversalEyedropper((hex) => {
+                const picker = $(pickerId);
+                if (picker) {
+                    picker.value = hex;
+                    picker.dispatchEvent(new Event('input', { bubbles: true }));
+                } else {
+                    updateGlyph(glyphId, 'color', hex);
+                }
+                const listPicker = $('glyph_' + glyphId + '_picker');
+                if (listPicker && listPicker !== picker) {
+                    listPicker.value = hex;
+                    listPicker.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        }
+        window.pickGlyphColorWithEyedropper = pickGlyphColorWithEyedropper;
+
+        // ===== 新建 / 编辑修符弹窗（避免新建修符落在页面最底部） =====
+        let _activeGlyphModalId = null;
+
+        function openGlyphEditModal(id) {
+            const g = state.glyphs.find(item => item.id === id);
+            if (!g) return;
+            _activeGlyphModalId = id;
+            const modal = $('glyphEditModal');
+            const titleEl = $('glyphEditModalTitle');
+            const body = $('glyphEditModalBody');
+            const delBtn = $('glyphEditDeleteBtn');
+            if (!modal || !body) return;
+            if (titleEl) titleEl.textContent = g.char ? `修符设置 · 「${g.char}」` : '新建修符设置';
+            if (delBtn) delBtn.onclick = () => { removeGlyph(id); };
+            const prefix = 'modal_glyph_' + g.id;
+            const rgb = hexToRgb(g.color) || { r: 0, g: 0, b: 0 };
+            const charAttr = escapeAttribute(g.char);
+            const imageAttr = escapeAttribute(g.imgData);
+            const colorAttr = escapeAttribute(g.color);
+            const eyeSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>';
+            body.innerHTML = `
+                <div class="glyph-card-top" style="margin-bottom:10px">
+                    <div class="preview-img">
+                        <img src="${imageAttr}" alt="修符">
+                        <span class="px-info">${g.width}×${g.height}</span>
+                    </div>
+                    <div class="glyph-target-box">
+                        <div class="glyph-target-line">
+                            <label>目标字符</label>
+                            <input type="text" class="glyph-target-input${g.char ? '' : ' invalid'}" data-id="${g.id}" value="${charAttr}" maxlength="2" placeholder="填1个字" oninput="setGlyphTarget(${g.id},this.value,this)" onchange="v5FlushGlyphTargetRefresh()">
+                        </div>
+                        <div class="glyph-target-error${g.char ? '' : ' active'}" data-id="${g.id}">请填写要替换或新增的单个字符</div>
+                    </div>
+                    <button class="btn btn-sm glyph-origin-btn" type="button" onclick="openOriginEdit(${g.id})">原始编辑</button>
+                </div>
+                <div class="glyph-mini-grid">
+                    <div class="glyph-mini-ctrl">
+                        <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
+                        <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                    </div>
+                    <div class="glyph-mini-ctrl">
+                        <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
+                        <input type="range" class="atelier-slider" min="-10" max="30" value="${g.letterSpacing}" oninput="updateGlyph(${g.id},'letterSpacing',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                    </div>
+                    <div class="glyph-mini-ctrl">
+                        <div class="glyph-mini-ctrl-head"><span>左右</span><span class="val font-mono-num">${g.xOffset}</span></div>
+                        <input type="range" class="atelier-slider" min="-40" max="40" value="${g.xOffset}" oninput="updateGlyph(${g.id},'xOffset',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                    </div>
+                    <div class="glyph-mini-ctrl">
+                        <div class="glyph-mini-ctrl-head"><span>上下</span><span class="val font-mono-num">${g.yOffset}</span></div>
+                        <input type="range" class="atelier-slider" min="-40" max="40" value="${g.yOffset}" oninput="updateGlyph(${g.id},'yOffset',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-hairline)">
+                    <label class="glyph-color-flag" style="margin-left:0"><input type="checkbox" ${g.exportAsColor ? 'checked' : ''} onchange="updateGlyph(${g.id},'exportAsColor',this.checked)"> 导出为彩图（保留原色/色相）</label>
+                    <button class="btn btn-sm btn-outline" type="button" style="min-height:24px;height:24px;padding:0 6px" onclick="alert('勾选后，本ttf导入阅读软件时，此字符将会永久保留当前颜色与色相，不会随全局字重或字体颜色变色')">?</button>
+                </div>
+                <details class="glyph-color-details" open>
+                    <summary>色彩与滤镜（HEX / RGB / 对比度 / 亮度 / 色相）</summary>
+                    <div class="glyph-color-group">
+                        <input type="color" id="${prefix}_picker" value="${colorAttr}" title="选择修符颜色">
+                        <button type="button" class="eyedropper-btn" onclick="pickGlyphColorWithEyedropper(${g.id},'${prefix}_picker')" title="吸管取色">${eyeSvg}<span>吸管</span></button>
+                        <div class="glyph-color-fields">
+                            <label class="glyph-color-field"><span>HEX</span><input type="text" class="hex-input" id="${prefix}_hex" value="${colorAttr}" maxlength="7"></label>
+                            <label class="glyph-color-field"><span>R</span><input type="number" id="${prefix}_r" min="0" max="255" value="${rgb.r}"></label>
+                            <label class="glyph-color-field"><span>G</span><input type="number" id="${prefix}_g" min="0" max="255" value="${rgb.g}"></label>
+                            <label class="glyph-color-field"><span>B</span><input type="number" id="${prefix}_b" min="0" max="255" value="${rgb.b}"></label>
+                        </div>
+                    </div>
+                    <div class="glyph-mini-grid" style="margin-top:8px">
+                        <div class="glyph-mini-ctrl">
+                            <div class="glyph-mini-ctrl-head"><span>对比度</span><span class="val font-mono-num">${g.fine}</span></div>
+                            <input type="range" class="atelier-slider" min="0" max="100" value="${g.fine}" oninput="updateGlyph(${g.id},'fine',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                        </div>
+                        <div class="glyph-mini-ctrl">
+                            <div class="glyph-mini-ctrl-head"><span>亮度</span><span class="val font-mono-num">${g.brightness}</span></div>
+                            <input type="range" class="atelier-slider" min="0" max="200" value="${g.brightness}" oninput="updateGlyph(${g.id},'brightness',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                        </div>
+                        <div class="glyph-mini-ctrl" style="grid-column:span 2">
+                            <div class="glyph-mini-ctrl-head"><span>色相</span><span class="val font-mono-num">${g.hue}</span></div>
+                            <input type="range" class="atelier-slider" min="0" max="360" value="${g.hue}" oninput="updateGlyph(${g.id},'hue',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                        </div>
+                    </div>
+                </details>`;
+            setupGlyphColorSync(g.id, prefix + '_picker', prefix + '_r', prefix + '_g', prefix + '_b', prefix + '_hex');
+            modal.classList.add('active');
+            window.refreshAllSliderVisuals?.();
+            if (!g.char) {
+                setTimeout(() => body.querySelector('.glyph-target-input')?.focus(), 60);
+            }
+        }
+
+        function refreshGlyphEditModal() {
+            if (_activeGlyphModalId !== null && $('glyphEditModal')?.classList.contains('active')) {
+                openGlyphEditModal(_activeGlyphModalId);
+            }
+        }
+
+        function closeGlyphEditModal() {
+            const modal = $('glyphEditModal');
+            if (modal) modal.classList.remove('active');
+            if (_activeGlyphModalId !== null) {
+                _activeGlyphModalId = null;
+                renderGlyphList();
+            }
+        }
+        window.openGlyphEditModal = openGlyphEditModal;
+        window.closeGlyphEditModal = closeGlyphEditModal;
+
+        // ===== 长按 / 手柄拖拽排序修符卡片 =====
+        let _glyphDragCleanup = null;
+        function attachGlyphDragSort(container) {
+            if (_glyphDragCleanup) { _glyphDragCleanup(); _glyphDragCleanup = null; }
+            if (!container) return;
+
+            let pressTimer = null;
+            let draggingCard = null;
+            let dragPointerId = null;
+            let startX = 0, startY = 0;
+            let didReorder = false;
+
+            const clearTimer = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+
+            const beginDrag = (card, pointerId) => {
+                draggingCard = card;
+                dragPointerId = pointerId;
+                didReorder = false;
+                card.classList.add('is-dragging');
+                try { container.setPointerCapture(pointerId); } catch (_) {}
+                try { navigator.vibrate?.(12); } catch (_) {}
+            };
+
+            const onPointerDown = (e) => {
+                if (e.button && e.button !== 0) return;
+                const grip = e.target.closest('.glyph-drag-grip');
+                const topArea = e.target.closest('.glyph-card-top');
+                const card = e.target.closest('.glyph-item');
+                if (!card) return;
+                if (!grip) {
+                    if (!topArea) return;
+                    if (e.target.closest('input, button, label, select, textarea, a')) return;
+                }
+                startX = e.clientX;
+                startY = e.clientY;
+                if (grip) {
+                    e.preventDefault();
+                    beginDrag(card, e.pointerId);
+                } else {
+                    clearTimer();
+                    pressTimer = setTimeout(() => {
+                        pressTimer = null;
+                        beginDrag(card, e.pointerId);
+                    }, 260);
+                }
+            };
+
+            const onPointerMove = (e) => {
+                if (pressTimer && !draggingCard) {
+                    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) clearTimer();
+                    return;
+                }
+                if (!draggingCard || e.pointerId !== dragPointerId) return;
+                e.preventDefault();
+                const siblings = [...container.querySelectorAll('.glyph-item')].filter(el => el !== draggingCard);
+                let inserted = false;
+                for (const sib of siblings) {
+                    const rect = sib.getBoundingClientRect();
+                    if (e.clientY < rect.top + rect.height * 0.5) {
+                        if (draggingCard.nextElementSibling !== sib) {
+                            container.insertBefore(draggingCard, sib);
+                            didReorder = true;
+                        }
+                        inserted = true;
+                        break;
+                    }
+                }
+                if (!inserted && siblings.length) {
+                    const last = siblings[siblings.length - 1];
+                    if (last.nextElementSibling !== draggingCard) {
+                        container.appendChild(draggingCard);
+                        didReorder = true;
+                    }
+                }
+            };
+
+            const finishDrag = () => {
+                clearTimer();
+                if (!draggingCard) return;
+                draggingCard.classList.remove('is-dragging');
+                draggingCard = null;
+                dragPointerId = null;
+                if (didReorder) {
+                    const orderIds = [...container.querySelectorAll('.glyph-item')].map(el => Number(el.dataset.id));
+                    const byId = new Map(state.glyphs.map(g => [g.id, g]));
+                    const nextList = orderIds.map(id => byId.get(id)).filter(Boolean);
+                    if (nextList.length === state.glyphs.length) {
+                        state.glyphs = nextList;
+                        renderGlyphList();
+                        renderAll();
+                        window.atelierToast?.('已更新修符排序');
+                    }
+                }
+            };
+
+            container.addEventListener('pointerdown', onPointerDown);
+            container.addEventListener('pointermove', onPointerMove);
+            container.addEventListener('pointerup', finishDrag);
+            container.addEventListener('pointercancel', finishDrag);
+            _glyphDragCleanup = () => {
+                clearTimer();
+                container.removeEventListener('pointerdown', onPointerDown);
+                container.removeEventListener('pointermove', onPointerMove);
+                container.removeEventListener('pointerup', finishDrag);
+                container.removeEventListener('pointercancel', finishDrag);
+            };
         }
 
         function renderGlyphList() {
@@ -8168,84 +8831,99 @@ return ret;
             const count = state.glyphs.length;
             const badge = $('glyphCount');
             if (badge) { badge.textContent = count; badge.style.display = count > 0 ? '' : 'none'; }
-            if (count === 0) { container.innerHTML = '<div class="empty-state">暂无修符 · 点击上方按钮导入图片、手绘或新增符号</div>'; return; }
-            let html = '';
+            if (count === 0) {
+                container.innerHTML = '<div class="empty-state">暂无修符 · 点击上方按钮导入图片、手绘或新增符号</div>';
+                return;
+            }
+            const allCollapsed = state.glyphs.every(g => g._collapsed);
+            const eyeSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>';
+            let html = `<div class="glyph-list-bar">
+                <span>长按卡片顶部或拖动手柄排序 · 共 ${count} 项</span>
+                <button type="button" class="btn btn-sm btn-outline" id="btnToggleAllGlyphs" style="min-height:24px;height:24px;padding:0 8px" onclick="toggleAllGlyphsCollapse()">${allCollapsed ? '全部展开' : '全部折叠'}</button>
+            </div>`;
             for (const g of state.glyphs) {
                 const prefix = 'glyph_' + g.id;
                 const rgb = hexToRgb(g.color) || { r: 0, g: 0, b: 0 };
                 const charAttr = escapeAttribute(g.char);
                 const imageAttr = escapeAttribute(g.imgData);
                 const colorAttr = escapeAttribute(g.color);
-                html += `<div class="glyph-item" data-id="${g.id}">
+                const collapsedCls = g._collapsed ? ' is-collapsed' : '';
+                html += `<div class="glyph-item${collapsedCls}" data-id="${g.id}">
                     <div class="glyph-card-top">
-                        <div class="preview-img">
+                        <span class="glyph-drag-grip" title="按住拖动排序" aria-label="拖动排序"><svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor"><circle cx="3.5" cy="3" r="1.2"/><circle cx="8.5" cy="3" r="1.2"/><circle cx="3.5" cy="8" r="1.2"/><circle cx="8.5" cy="8" r="1.2"/><circle cx="3.5" cy="13" r="1.2"/><circle cx="8.5" cy="13" r="1.2"/></svg></span>
+                        <div class="preview-img" onclick="openGlyphEditModal(${g.id})" title="点击弹窗编辑" style="cursor:pointer">
                             <img src="${imageAttr}" alt="修符">
                             <span class="px-info">${g.width}×${g.height}</span>
                         </div>
                         <div class="glyph-target-box">
                             <div class="glyph-target-line">
-                                <label>目标字符</label>
+                                <label>目标</label>
                                 <input type="text" class="glyph-target-input${g.char ? '' : ' invalid'}" data-id="${g.id}" aria-label="要替换或新增的字符或符号" aria-invalid="${g.char ? 'false' : 'true'}" value="${charAttr}" maxlength="2" placeholder="字底" oninput="setGlyphTarget(${g.id},this.value,this)" onchange="v5FlushGlyphTargetRefresh()">
                             </div>
+                            <div class="glyph-summary-meta" data-id="${g.id}">${escapeAttribute(glyphSummaryText(g))}</div>
                             <div class="glyph-target-error${g.char ? '' : ' active'}" data-id="${g.id}">请填写要替换或新增的单个字符</div>
                         </div>
                         <div class="glyph-head-actions">
                             <button class="btn btn-sm glyph-origin-btn" type="button" onclick="openOriginEdit(${g.id})">原始编辑</button>
+                            <button class="glyph-collapse-btn" type="button" aria-label="折叠或展开此修符" aria-expanded="${!g._collapsed}" onclick="toggleGlyphCollapse(${g.id})"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 4.2L6 7.8L9.5 4.2"/></svg></button>
                             <button class="del-btn" type="button" aria-label="删除此修符" onclick="removeGlyph(${g.id})">×</button>
                         </div>
                     </div>
-                    <div class="controls">
-                        <div class="glyph-mini-grid">
-                            <div class="glyph-mini-ctrl">
-                                <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
-                                <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                    <div class="glyph-card-body">
+                        <div class="controls">
+                            <div class="glyph-mini-grid">
+                                <div class="glyph-mini-ctrl">
+                                    <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
+                                    <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                </div>
+                                <div class="glyph-mini-ctrl">
+                                    <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
+                                    <input type="range" class="atelier-slider" min="-10" max="30" value="${g.letterSpacing}" oninput="updateGlyph(${g.id},'letterSpacing',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                </div>
+                                <div class="glyph-mini-ctrl">
+                                    <div class="glyph-mini-ctrl-head"><span>左右</span><span class="val font-mono-num">${g.xOffset}</span></div>
+                                    <input type="range" class="atelier-slider" min="-40" max="40" value="${g.xOffset}" oninput="updateGlyph(${g.id},'xOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                </div>
+                                <div class="glyph-mini-ctrl">
+                                    <div class="glyph-mini-ctrl-head"><span>上下</span><span class="val font-mono-num">${g.yOffset}</span></div>
+                                    <input type="range" class="atelier-slider" min="-40" max="40" value="${g.yOffset}" oninput="updateGlyph(${g.id},'yOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                </div>
                             </div>
-                            <div class="glyph-mini-ctrl">
-                                <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
-                                <input type="range" class="atelier-slider" min="-10" max="30" value="${g.letterSpacing}" oninput="updateGlyph(${g.id},'letterSpacing',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                            </div>
-                            <div class="glyph-mini-ctrl">
-                                <div class="glyph-mini-ctrl-head"><span>左右</span><span class="val font-mono-num">${g.xOffset}</span></div>
-                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.xOffset}" oninput="updateGlyph(${g.id},'xOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                            </div>
-                            <div class="glyph-mini-ctrl">
-                                <div class="glyph-mini-ctrl-head"><span>上下</span><span class="val font-mono-num">${g.yOffset}</span></div>
-                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.yOffset}" oninput="updateGlyph(${g.id},'yOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                            </div>
+                            <details class="glyph-color-details"${g.exportAsColor ? ' open' : ''}>
+                                <summary>色彩与滤镜（HEX / RGB / 对比度 / 亮度 / 色相）</summary>
+                                <div class="glyph-color-group">
+                                    <input type="color" id="${prefix}_picker" value="${colorAttr}" title="选择修符颜色">
+                                    <button type="button" class="eyedropper-btn" onclick="pickGlyphColorWithEyedropper(${g.id},'${prefix}_picker')" title="吸管取色">${eyeSvg}<span>吸管</span></button>
+                                    <div class="glyph-color-fields">
+                                        <label class="glyph-color-field"><span>HEX</span><input type="text" class="hex-input" id="${prefix}_hex" value="${colorAttr}" maxlength="7"></label>
+                                        <label class="glyph-color-field"><span>R</span><input type="number" id="${prefix}_r" min="0" max="255" value="${rgb.r}"></label>
+                                        <label class="glyph-color-field"><span>G</span><input type="number" id="${prefix}_g" min="0" max="255" value="${rgb.g}"></label>
+                                        <label class="glyph-color-field"><span>B</span><input type="number" id="${prefix}_b" min="0" max="255" value="${rgb.b}"></label>
+                                    </div>
+                                </div>
+                                <div class="glyph-mini-grid" style="margin-top:8px">
+                                    <div class="glyph-mini-ctrl">
+                                        <div class="glyph-mini-ctrl-head"><span>对比度</span><span class="val font-mono-num">${g.fine}</span></div>
+                                        <input type="range" class="atelier-slider" min="0" max="100" value="${g.fine}" oninput="updateGlyph(${g.id},'fine',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                    </div>
+                                    <div class="glyph-mini-ctrl">
+                                        <div class="glyph-mini-ctrl-head"><span>亮度</span><span class="val font-mono-num">${g.brightness}</span></div>
+                                        <input type="range" class="atelier-slider" min="0" max="200" value="${g.brightness}" oninput="updateGlyph(${g.id},'brightness',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                    </div>
+                                    <div class="glyph-mini-ctrl" style="grid-column:span 2">
+                                        <div class="glyph-mini-ctrl-head"><span>色相</span><span class="val font-mono-num">${g.hue}</span></div>
+                                        <input type="range" class="atelier-slider" min="0" max="360" value="${g.hue}" oninput="updateGlyph(${g.id},'hue',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                    </div>
+                                </div>
+                            </details>
                         </div>
-                        <details class="glyph-color-details"${g.exportAsColor ? ' open' : ''}>
-                            <summary>色彩与滤镜（HEX / RGB / 对比度 / 亮度 / 色相）</summary>
-                            <div class="glyph-color-group">
-                                <input type="color" id="${prefix}_picker" value="${colorAttr}" title="选择修符颜色">
-                                <div class="glyph-color-fields">
-                                    <label class="glyph-color-field"><span>HEX</span><input type="text" class="hex-input" id="${prefix}_hex" value="${colorAttr}" maxlength="7"></label>
-                                    <label class="glyph-color-field"><span>R</span><input type="number" id="${prefix}_r" min="0" max="255" value="${rgb.r}"></label>
-                                    <label class="glyph-color-field"><span>G</span><input type="number" id="${prefix}_g" min="0" max="255" value="${rgb.g}"></label>
-                                    <label class="glyph-color-field"><span>B</span><input type="number" id="${prefix}_b" min="0" max="255" value="${rgb.b}"></label>
-                                </div>
-                            </div>
-                            <div class="glyph-mini-grid" style="margin-top:8px">
-                                <div class="glyph-mini-ctrl">
-                                    <div class="glyph-mini-ctrl-head"><span>对比度</span><span class="val font-mono-num">${g.fine}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="100" value="${g.fine}" oninput="updateGlyph(${g.id},'fine',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                                </div>
-                                <div class="glyph-mini-ctrl">
-                                    <div class="glyph-mini-ctrl-head"><span>亮度</span><span class="val font-mono-num">${g.brightness}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="200" value="${g.brightness}" oninput="updateGlyph(${g.id},'brightness',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                                </div>
-                                <div class="glyph-mini-ctrl" style="grid-column:span 2">
-                                    <div class="glyph-mini-ctrl-head"><span>色相</span><span class="val font-mono-num">${g.hue}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="360" value="${g.hue}" oninput="updateGlyph(${g.id},'hue',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
-                                </div>
-                            </div>
-                        </details>
-                    </div>
-                    <div class="actions">
-                        <button class="btn btn-sm glyph-order-btn" type="button" aria-label="置顶此修符" title="置顶" onclick="moveGlyph(${g.id},'top')">置顶</button>
-                        <button class="btn btn-sm glyph-order-btn" type="button" aria-label="上移此修符" title="上移" onclick="moveGlyph(${g.id},'up')">↑</button>
-                        <button class="btn btn-sm glyph-order-btn" type="button" aria-label="下移此修符" title="下移" onclick="moveGlyph(${g.id},'down')">↓</button>
-                        <label class="glyph-color-flag"><input type="checkbox" ${g.exportAsColor ? 'checked' : ''} onchange="updateGlyph(${g.id},'exportAsColor',this.checked)"> 导出为彩图</label>
-                        <button class="btn btn-sm btn-outline" type="button" style="min-height:24px;height:24px;padding:0 6px" aria-label="导出为彩图说明" onclick="alert('勾选后，本ttf导入阅读软件时，此字符将会永久保留导入时的颜色，不会随字体颜色变色')">?</button>
+                        <div class="actions">
+                            <button class="btn btn-sm glyph-order-btn" type="button" aria-label="置顶此修符" title="置顶" onclick="moveGlyph(${g.id},'top')">置顶</button>
+                            <button class="btn btn-sm glyph-order-btn" type="button" aria-label="上移此修符" title="上移" onclick="moveGlyph(${g.id},'up')">↑</button>
+                            <button class="btn btn-sm glyph-order-btn" type="button" aria-label="下移此修符" title="下移" onclick="moveGlyph(${g.id},'down')">↓</button>
+                            <label class="glyph-color-flag"><input type="checkbox" ${g.exportAsColor ? 'checked' : ''} onchange="updateGlyph(${g.id},'exportAsColor',this.checked)"> 导出为彩图</label>
+                            <button class="btn btn-sm btn-outline" type="button" style="min-height:24px;height:24px;padding:0 6px" aria-label="导出为彩图说明" onclick="alert('勾选后，本ttf导入阅读软件时，此字符将会永久保留当前颜色与色相，不会随字体颜色或字重变色')">?</button>
+                        </div>
                     </div>
                 </div>`;
             }
@@ -8254,6 +8932,7 @@ return ret;
                 const prefix = 'glyph_' + g.id;
                 setupGlyphColorSync(g.id, prefix + '_picker', prefix + '_r', prefix + '_g', prefix + '_b', prefix + '_hex');
             }
+            attachGlyphDragSort(container);
             window.refreshAllSliderVisuals?.();
         }
         // ===== 画板 =====
@@ -8378,10 +9057,10 @@ return ret;
             const dataURL = drawCanvas.toDataURL('image/png');
             const img = new Image();
             img.onload = function() {
+                closeDrawModal();
                 addGlyph({ imgData: dataURL, width: img.width, height: img.height, char: '', size: 48,
                     letterSpacing: 0, xOffset: 0, yOffset: 0, color: $('drawColor').value || '#000000', fine: 50, brightness: 100,
-                    hue: 0, isSymbol: false });
-                closeDrawModal();
+                    hue: 0, isSymbol: false }, { openModal: true });
             };
             img.src = dataURL;
         }
@@ -8481,6 +9160,22 @@ return ret;
             return { canvas: c, bounds, sourceExtent: Math.max(fw, fh), baselineRatio };
         }
 
+        function padCanvasCentered(src, targetW, targetH) {
+            if (!src) return newCanvas(targetW, targetH);
+            if (src.width >= targetW && src.height >= targetH) return src;
+            const out = newCanvas(Math.max(src.width, targetW), Math.max(src.height, targetH));
+            const ctx = out.getContext('2d');
+            ctx.drawImage(src, Math.round((out.width - src.width) / 2), Math.round((out.height - src.height) / 2));
+            return out;
+        }
+
+        function canvasHasInk(c) {
+            if (!c || !c.width || !c.height) return false;
+            const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return true;
+            return false;
+        }
+
         function currentLayerKey() { return originEditState.layer; }
 
         function layerCanvasForKey(key) {
@@ -8489,8 +9184,21 @@ return ret;
             return originEditState.extraCanvas;
         }
 
+        function ensureLayerCanvas(key) {
+            if (key === 'original') {
+                if (!originEditState.originalCanvas) originEditState.originalCanvas = newCanvas(EDIT_W, EDIT_H);
+                return originEditState.originalCanvas;
+            }
+            if (key === 'repair') {
+                if (!originEditState.repairCanvas) originEditState.repairCanvas = newCanvas(EDIT_W, EDIT_H);
+                return originEditState.repairCanvas;
+            }
+            if (!originEditState.extraCanvas) originEditState.extraCanvas = newCanvas(EDIT_W, EDIT_H);
+            return originEditState.extraCanvas;
+        }
+
         function currentLayerCanvas() {
-            return layerCanvasForKey(currentLayerKey());
+            return ensureLayerCanvas(currentLayerKey());
         }
 
         function layerTransform() { return originEditState.transforms[currentLayerKey()]; }
@@ -8512,7 +9220,7 @@ return ret;
         }
 
         function layerLocalPoint(world, key) {
-            const c = layerCanvasForKey(key);
+            const c = layerCanvasForKey(key) || ensureLayerCanvas(key);
             if (!c) return world;
             const t = originEditState.transforms[key];
             const dx = world.x - (EDIT_W / 2 + t.x);
@@ -8523,7 +9231,7 @@ return ret;
         }
 
         function layerLocalToWorld(local, key) {
-            const c = layerCanvasForKey(key);
+            const c = layerCanvasForKey(key) || ensureLayerCanvas(key);
             if (!c) return local;
             const t = originEditState.transforms[key];
             const x = local.x - c.width / 2, y = local.y - c.height / 2;
@@ -8682,17 +9390,189 @@ return ret;
             renderOriginEdit();
         }
 
+        function sampleCanvasHex(sourceCanvas, px, py) {
+            if (!sourceCanvas || !sourceCanvas.width || !sourceCanvas.height) return null;
+            const x = clamp(Math.round(px), 0, sourceCanvas.width - 1);
+            const y = clamp(Math.round(py), 0, sourceCanvas.height - 1);
+            const d = sourceCanvas.getContext('2d').getImageData(x, y, 1, 1).data;
+            return rgbToHex(d[0], d[1], d[2]);
+        }
+
+        function showColorLoupeAt(sourceCanvas, canvasPt, clientX, clientY) {
+            const loupe = $('colorLoupe');
+            const lCanvas = $('colorLoupeCanvas');
+            const ring = $('colorLoupeRing');
+            const hexEl = $('colorLoupeHex');
+            if (!loupe || !lCanvas || !sourceCanvas) return null;
+            const px = clamp(Math.round(canvasPt.x), 0, sourceCanvas.width - 1);
+            const py = clamp(Math.round(canvasPt.y), 0, sourceCanvas.height - 1);
+            const hex = sampleCanvasHex(sourceCanvas, px, py) || '#000000';
+            const lctx = lCanvas.getContext('2d');
+            lctx.clearRect(0, 0, lCanvas.width, lCanvas.height);
+            lctx.fillStyle = '#ffffff';
+            lctx.fillRect(0, 0, lCanvas.width, lCanvas.height);
+            lctx.imageSmoothingEnabled = false;
+            const sampleSpan = 15;
+            const half = Math.floor(sampleSpan / 2);
+            lctx.drawImage(sourceCanvas, px - half, py - half, sampleSpan, sampleSpan, 0, 0, lCanvas.width, lCanvas.height);
+            if (ring) ring.style.borderColor = hex;
+            if (hexEl) hexEl.textContent = hex.toUpperCase();
+            const vw = window.innerWidth || 390;
+            const lx = clamp(clientX, 54, vw - 54);
+            const ly = clientY > 135 ? (clientY - 120) : (clientY + 34);
+            loupe.style.left = lx + 'px';
+            loupe.style.top = ly + 'px';
+            loupe.classList.add('active');
+            return hex;
+        }
+
+        function hideColorLoupe() {
+            const loupe = $('colorLoupe');
+            if (loupe) loupe.classList.remove('active');
+        }
+
         function eyedropperPick(canvasPoint) {
+            const mainCanvas = $('originEditCanvas');
+            const hex = sampleCanvasHex(mainCanvas, canvasPoint.x, canvasPoint.y);
+            if (hex) { applyHex(hex); return hex; }
             const key = currentLayerKey();
-            const c = currentLayerCanvas();
-            if (!c) return;
+            const c = layerCanvasForKey(key);
+            if (!c) return null;
             const p = layerLocalPoint(worldPoint(canvasPoint), key);
             const x = Math.round(p.x), y = Math.round(p.y);
-            if (x < 0 || y < 0 || x >= c.width || y >= c.height) return;
+            if (x < 0 || y < 0 || x >= c.width || y >= c.height) return null;
             const d = c.getContext('2d').getImageData(x, y, 1, 1).data;
-            if (d[3] === 0) return;
-            applyHex(rgbToHex(d[0], d[1], d[2]));
+            if (d[3] === 0) return null;
+            const fallback = rgbToHex(d[0], d[1], d[2]);
+            applyHex(fallback);
+            return fallback;
         }
+
+        // ===== 全站通用长按放大镜吸管（全局色盘 / 指定字符 / 修符 / 画板 / 外观配色共用） =====
+        let _uniEyeCallback = null;
+        let _uniEyePicked = '#000000';
+        let _uniEyeCleanup = null;
+
+        function drawUniversalEyedropperBoard() {
+            const c = $('uniEyeCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            ctx.fillStyle = '#faf8f4';
+            ctx.fillRect(0, 0, W, H);
+            const specH = 38;
+            const stageH = H - specH;
+            const halfH = Math.floor(stageH / 2);
+
+            const drawPreviewPane = (srcId, yTop, hPane, label) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, yTop, W, hPane);
+                const src = $(srcId);
+                if (src && src.width > 0 && src.height > 0) {
+                    const scale = Math.min((W - 8) / src.width, (hPane - 8) / src.height);
+                    const dw = src.width * scale, dh = src.height * scale;
+                    ctx.drawImage(src, (W - dw) / 2, yTop + (hPane - dh) / 2, dw, dh);
+                }
+                ctx.fillStyle = 'rgba(17,17,17,0.48)';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(label, 6, yTop + 12);
+            };
+            drawPreviewPane('previewOrig', 0, halfH, '修改前预览');
+            ctx.fillStyle = '#e5e0d5';
+            ctx.fillRect(0, halfH, W, 1);
+            drawPreviewPane('previewMod', halfH + 1, stageH - halfH - 1, '修改后预览');
+
+            // Bottom continuous hue/tint spectrum strip for quick picking anytime
+            const ySpec = stageH;
+            const grad = ctx.createLinearGradient(0, 0, W, 0);
+            grad.addColorStop(0.00, '#111111');
+            grad.addColorStop(0.08, '#ffffff');
+            grad.addColorStop(0.18, '#c83b2b');
+            grad.addColorStop(0.32, '#e69f00');
+            grad.addColorStop(0.46, '#2e8b57');
+            grad.addColorStop(0.60, '#1e6bb8');
+            grad.addColorStop(0.74, '#6b3fa0');
+            grad.addColorStop(0.88, '#d63384');
+            grad.addColorStop(1.00, '#5a3a22');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, ySpec, W, specH);
+            const shade = ctx.createLinearGradient(0, ySpec, 0, H);
+            shade.addColorStop(0, 'rgba(255,255,255,0.28)');
+            shade.addColorStop(0.5, 'rgba(255,255,255,0)');
+            shade.addColorStop(1, 'rgba(0,0,0,0.38)');
+            ctx.fillStyle = shade;
+            ctx.fillRect(0, ySpec, W, specH);
+        }
+
+        function openUniversalEyedropper(onPickHex) {
+            const overlay = $('universalEyedropperOverlay');
+            const c = $('uniEyeCanvas');
+            if (!overlay || !c) return;
+            closeUniversalEyedropper();
+            _uniEyeCallback = typeof onPickHex === 'function' ? onPickHex : null;
+            drawUniversalEyedropperBoard();
+            overlay.classList.add('active');
+
+            let dragging = false;
+            const ptFor = (e) => {
+                const r = c.getBoundingClientRect();
+                return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+            };
+            const sample = (e) => {
+                const hex = showColorLoupeAt(c, ptFor(e), e.clientX, e.clientY);
+                if (hex) {
+                    _uniEyePicked = hex;
+                    const sw = $('uniEyeSwatch'), lb = $('uniEyeHexLabel');
+                    if (sw) sw.style.background = hex;
+                    if (lb) lb.textContent = hex.toUpperCase();
+                }
+            };
+            const onDown = (e) => {
+                e.preventDefault();
+                dragging = true;
+                try { c.setPointerCapture(e.pointerId); } catch (_) {}
+                sample(e);
+            };
+            const onMove = (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                sample(e);
+            };
+            const onUp = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                sample(e);
+                const cb = _uniEyeCallback;
+                const picked = _uniEyePicked;
+                closeUniversalEyedropper();
+                if (cb && picked) cb(picked);
+                window.atelierToast?.('已吸取颜色 ' + String(picked).toUpperCase());
+            };
+            const onCancel = () => {
+                dragging = false;
+                hideColorLoupe();
+            };
+            c.addEventListener('pointerdown', onDown);
+            c.addEventListener('pointermove', onMove);
+            c.addEventListener('pointerup', onUp);
+            c.addEventListener('pointercancel', onCancel);
+            _uniEyeCleanup = () => {
+                c.removeEventListener('pointerdown', onDown);
+                c.removeEventListener('pointermove', onMove);
+                c.removeEventListener('pointerup', onUp);
+                c.removeEventListener('pointercancel', onCancel);
+            };
+        }
+
+        function closeUniversalEyedropper() {
+            hideColorLoupe();
+            if (_uniEyeCleanup) { _uniEyeCleanup(); _uniEyeCleanup = null; }
+            _uniEyeCallback = null;
+            const overlay = $('universalEyedropperOverlay');
+            if (overlay) overlay.classList.remove('active');
+        }
+        window.openUniversalEyedropper = openUniversalEyedropper;
+        window.closeUniversalEyedropper = closeUniversalEyedropper;
 
         function liquifyStroke(fromCanvas, toCanvas) {
             const key = currentLayerKey();
@@ -9000,6 +9880,42 @@ return ret;
             return rgbToHex(Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255));
         }
 
+        function syncOriginControlPills() {
+            const layerVal = originEditState.layer || 'repair';
+            const shapeVal = originEditState.shapeType || 'rect';
+            const selVal = originEditState.selectMode || 'new';
+            const lSel = $('originLayerSelect'); if (lSel && lSel.value !== layerVal) lSel.value = layerVal;
+            const sSel = $('originShapeType'); if (sSel && sSel.value !== shapeVal) sSel.value = shapeVal;
+            const mSel = $('selectMode'); if (mSel && mSel.value !== selVal) mSel.value = selVal;
+            document.querySelectorAll('#originLayerPills .origin-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.layerVal === layerVal));
+            document.querySelectorAll('#originShapePills .origin-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.shapeVal === shapeVal));
+            document.querySelectorAll('#selectModePills .origin-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.selVal === selVal));
+        }
+
+        function setOriginLayerPill(val) {
+            if (val === 'extra') ensureLayerCanvas('extra');
+            originEditState.layer = val;
+            originEditState.selectionMask = null;
+            originEditState.selectionLayer = null;
+            originEditState._selectPreview = null;
+            syncOriginControlPills();
+            syncLayerTransformControls();
+            renderOriginEdit();
+        }
+
+        function setOriginShapePill(val) {
+            originEditState.shapeType = val;
+            syncOriginControlPills();
+        }
+
+        function setOriginSelectModePill(val) {
+            originEditState.selectMode = val;
+            syncOriginControlPills();
+        }
+        window.setOriginLayerPill = setOriginLayerPill;
+        window.setOriginShapePill = setOriginShapePill;
+        window.setOriginSelectModePill = setOriginSelectModePill;
+
         function setupOriginEvents() {
             const canvas = $('originEditCanvas');
             const wrap = $('originCanvasWrap');
@@ -9016,10 +9932,13 @@ return ret;
                     strokeHistoryPushed = false;
                     const key = currentLayerKey();
                     if (originEditState.tool === 'eyedropper') {
-                        eyedropperPick(strokeLast);
-                        strokeDown = false;
+                        originEditState._eyedropActive = true;
+                        originEditState._eyedropHex = showColorLoupeAt(canvas, strokeLast, e.clientX, e.clientY) || originEditState.color;
+                        if (originEditState._eyedropHex) applyHex(originEditState._eyedropHex);
                         return;
-                    } else if (originEditState.tool === 'move') {
+                    }
+                    ensureLayerCanvas(key);
+                    if (originEditState.tool === 'move') {
                         pushHistory();
                         strokeHistoryPushed = true;
                         originEditState._dragStart = worldPoint(strokeLast);
@@ -9055,6 +9974,10 @@ return ret;
                     }
                 } else if (activePointers.size === 2) {
                     // 第二指到达：丢弃第一指已开始的笔画/移动，避免双指手势污染图层
+                    if (originEditState._eyedropActive) {
+                        originEditState._eyedropActive = false;
+                        hideColorLoupe();
+                    }
                     if (strokeDown && strokeHistoryPushed) {
                         strokeHistoryPushed = false;
                         const snap = originHistory.pop();
@@ -9090,6 +10013,14 @@ return ret;
                 }
                 if (!strokeDown) return;
                 const cur = getCanvasPoint(e);
+                if (originEditState.tool === 'eyedropper' && originEditState._eyedropActive) {
+                    const hex = showColorLoupeAt(canvas, cur, e.clientX, e.clientY);
+                    if (hex) {
+                        originEditState._eyedropHex = hex;
+                        applyHex(hex);
+                    }
+                    return;
+                }
                 if (originEditState.tool === 'move') {
                     const t = originEditState.transforms[currentLayerKey()];
                     const world = worldPoint(cur);
@@ -9137,6 +10068,14 @@ return ret;
                 activePointers.delete(e.pointerId);
                 if (activePointers.size < 2) { gestureStart = null; wrap.style.cursor = 'grab'; }
                 if (activePointers.size === 0) {
+                    if (originEditState._eyedropActive) {
+                        originEditState._eyedropActive = false;
+                        hideColorLoupe();
+                        if (originEditState._eyedropHex) {
+                            applyHex(originEditState._eyedropHex);
+                            window.atelierToast?.('已吸取颜色 ' + originEditState._eyedropHex.toUpperCase());
+                        }
+                    }
                     if (originEditState.tool === 'select' && originEditState._selectPreview) {
                         const p = originEditState._selectPreview;
                         if (p.w >= 2 || p.h >= 2) applySelectionShape((ctx) => ctx.rect(p.x, p.y, p.w, p.h));
@@ -9188,12 +10127,12 @@ return ret;
             disposers.push(() => document.removeEventListener('keydown', keydown));
 
             const on = (el, type, fn) => { if (el) { el[type] = fn; disposers.push(() => { el[type] = null; }); } };
-            on($('originLayerSelect'), 'onchange', function() { originEditState.layer = this.value; originEditState.selectionMask = null; originEditState.selectionLayer = null; originEditState._selectPreview = null; syncLayerTransformControls(); renderOriginEdit(); });
-            on($('selectMode'), 'onchange', function() { originEditState.selectMode = this.value; });
+            on($('originLayerSelect'), 'onchange', function() { setOriginLayerPill(this.value); });
+            on($('selectMode'), 'onchange', function() { setOriginSelectModePill(this.value); });
             on($('originShowRef'), 'onchange', function() { originEditState.refVisible = this.checked; renderOriginEdit(); });
             on($('originShowBounds'), 'onchange', function() { originEditState.boundsVisible = this.checked; renderOriginEdit(); });
             on($('originLockTransp'), 'onchange', function() { originEditState.lockTransparency = this.checked; });
-            on($('originShapeType'), 'onchange', function() { originEditState.shapeType = this.value; });
+            on($('originShapeType'), 'onchange', function() { setOriginShapePill(this.value); });
             on($('originShapeFill'), 'onchange', function() { originEditState.shapeFill = this.checked; });
             on($('originBrushSize'), 'oninput', function() { originEditState.brushSize = parseFloat(this.value) || 6; $('originBrushSizeNum').value = this.value; $('originBrushSizeVal').textContent = this.value; });
             on($('originBrushSizeNum'), 'oninput', function() { let v = clamp(parseFloat(this.value) || 6, 1, 500); originEditState.brushSize = v; this.value = v; $('originBrushSize').value = v; $('originBrushSizeVal').textContent = v; });
@@ -9245,6 +10184,10 @@ return ret;
             ]);
             if (session !== originEditState.session) return;
 
+            const rawRepair = storedRepair || newCanvas(EDIT_W, EDIT_H);
+            const baseFrameW = (glyph.frameWidth && glyph.frameWidth > 0) ? glyph.frameWidth : rawRepair.width;
+            const baseFrameH = (glyph.frameHeight && glyph.frameHeight > 0) ? glyph.frameHeight : rawRepair.height;
+
             originEditState.glyphId = glyphId;
             originEditState.glyphData = glyph;
             originEditState.char = targetChar;
@@ -9256,10 +10199,13 @@ return ret;
             originEditState.boundsVisible = true;
             originEditState.referenceCanvas = ref.canvas;
             originEditState.fontBounds = ref.bounds;
-            originEditState.originalCanvas = storedOrig || (ref.canvas ? cloneCanvas(ref.canvas) : newCanvas(EDIT_W, EDIT_H));
-            originEditState.repairCanvas = storedRepair || newCanvas(1, 1);
-            originEditState.extraCanvas = storedExtra || null;
-            const repairExtent = Math.max(originEditState.repairCanvas.width, originEditState.repairCanvas.height);
+            originEditState.baseFrameW = baseFrameW;
+            originEditState.baseFrameH = baseFrameH;
+            originEditState.originalCanvas = padCanvasCentered(storedOrig || (ref.canvas ? cloneCanvas(ref.canvas) : newCanvas(EDIT_W, EDIT_H)), EDIT_W, EDIT_H);
+            // 将修符层居中扩充至至少整张工作画布尺寸，确保修符层可以在画布任意位置画笔/形状填充，不被原图外框裁切
+            originEditState.repairCanvas = padCanvasCentered(rawRepair, Math.max(EDIT_W, rawRepair.width), Math.max(EDIT_H, rawRepair.height));
+            originEditState.extraCanvas = storedExtra ? padCanvasCentered(storedExtra, Math.max(EDIT_W, storedExtra.width), Math.max(EDIT_H, storedExtra.height)) : null;
+            const repairExtent = Math.max(baseFrameW, baseFrameH);
             const referenceExtent = Math.max(ref.bounds?.w || 0, ref.bounds?.h || 0);
             originEditState.referenceScale = clamp(referenceExtent && ref.sourceExtent ? repairExtent * ref.sourceExtent / (100 * referenceExtent) : repairExtent / EDIT_H, 0.05, 5);
             originEditState.referenceOffsetY = repairExtent * (ref.baselineRatio || 0);
@@ -9283,6 +10229,8 @@ return ret;
             originEditState._shapePreview = null;
             originEditState._shapeStart = null;
             originEditState._smudgeColor = null;
+            originEditState._eyedropActive = false;
+            originEditState._eyedropHex = null;
             originEditState.lockTransparency = false;
             originEditState.shapeType = 'rect';
             originEditState.shapeFill = true;
@@ -9303,6 +10251,7 @@ return ret;
             $('viewZoomVal').textContent = '1.00';
             $('viewRotate').value = 0;
             $('viewRotateVal').textContent = '0°';
+            syncOriginControlPills();
             syncLayerTransformControls();
             updateOriginToolUI();
             syncOriginHistoryButtons();
@@ -9376,6 +10325,7 @@ return ret;
             originEditState.layer = 'extra';
             $('originLayerSelect').value = 'extra';
             clearOriginSelection();
+            syncOriginControlPills();
             syncLayerTransformControls();
             renderOriginEdit();
             logStatus('⊞ 已从选区新建图层', 'success');
@@ -9383,6 +10333,8 @@ return ret;
 
         function closeOriginEdit() {
             originEditState.session++;
+            hideColorLoupe();
+            originEditState._eyedropActive = false;
             if (originEditState._disposers) {
                 originEditState._disposers.forEach(fn => { try { fn(); } catch (_) {} });
                 originEditState._disposers = null;
@@ -9401,7 +10353,8 @@ return ret;
             if (!glyph) { alert('修符已丢失'); closeOriginEdit(); return; }
 
             // ponytail: 从源图层算变换后的墨迹边界，先扩输出再绘制；600×400 工作视口可能已裁掉移出去的笔画。
-            const baseW = originEditState.repairCanvas.width, baseH = originEditState.repairCanvas.height;
+            const baseW = originEditState.baseFrameW || originEditState.repairCanvas.width;
+            const baseH = originEditState.baseFrameH || originEditState.repairCanvas.height;
             const layers = [
                 [originEditState.originalCanvas, originEditState.transforms.original],
                 [originEditState.repairCanvas, originEditState.transforms.repair],
@@ -9442,11 +10395,12 @@ return ret;
                 // ponytail: 图片与三层先全部编码成功，才一次性更新字形，避免失败后留下半份修改。
                 imageData = out.toDataURL('image/png');
                 if (!imageData.startsWith('data:image/png;base64,')) throw new Error('图片编码失败');
+                const saveExtra = originEditState.extraCanvas && canvasHasInk(originEditState.extraCanvas);
                 nextLayers = {
                     sourceChar: originEditState.char,
                     originalData: originEditState.originalCanvas ? originEditState.originalCanvas.toDataURL() : null,
                     repairData: originEditState.repairCanvas ? originEditState.repairCanvas.toDataURL() : null,
-                    extraData: originEditState.extraCanvas ? originEditState.extraCanvas.toDataURL() : null,
+                    extraData: saveExtra ? originEditState.extraCanvas.toDataURL() : null,
                     originalTransform: { ...originEditState.transforms.original },
                     repairTransform: { ...originEditState.transforms.repair },
                     extraTransform: { ...originEditState.transforms.extra }
@@ -9469,6 +10423,7 @@ return ret;
 
             closeOriginEdit();
             renderGlyphList();
+            if (typeof refreshGlyphEditModal === 'function') refreshGlyphEditModal();
             renderAll();
             logStatus('✅ 原始编辑完成并保存', 'success');
         }
@@ -10528,7 +11483,7 @@ return ret;
                 move = clamp(move, -limit, limit);
                 disp[i] = { x: nx * move, y: ny * move };
             }
-            // 防折角自交：若某条边两端偏移后会使该边缩短超过 90% 或反向（形成自交蝴蝶结，渲染时会挖空缺角），则仅对该边两端按比例收敛偏移量
+            // 防折角自交：若某条边两端偏移后会使该边缩短超过 95% 或反向（形成自交蝴蝶结，渲染时会挖空缺角），则仅对该边两端按比例收敛偏移量
             const scales = new Array(n).fill(1);
             for (let pass = 0; pass < 2; pass++) {
                 for (let i = 0; i < n; i++) {
@@ -10539,8 +11494,8 @@ return ret;
                     const ddx = disp[j].x * scales[j] - disp[i].x * scales[i];
                     const ddy = disp[j].y * scales[j] - disp[i].y * scales[i];
                     const proj = (odx * ddx + ody * ddy) / l2;
-                    if (proj < -0.9) {
-                        const factor = clamp(0.9 / (-proj), 0, 1);
+                    if (proj < -0.95) {
+                        const factor = clamp(0.95 / (-proj), 0, 1);
                         scales[i] *= factor;
                         scales[j] *= factor;
                     }
@@ -10638,8 +11593,9 @@ return ret;
                 return false;
             }
             let changed = false;
+            const sizeScale = (Number(opts.size) || 48) / 48;
             if (opts.size && opts.size !== 48) {
-                const s = opts.size / 48;
+                const s = sizeScale;
                 for (const contour of g.contours) for (const p of contour) { p.x = Math.round(p.x * s); p.y = Math.round(p.y * s); }
                 if (g.advanceWidth) g.advanceWidth = Math.max(1, Math.round(g.advanceWidth * s));
                 changed = true;
@@ -10650,7 +11606,8 @@ return ret;
                 changed = true;
             }
             if (opts.weight && opts.weight !== 400) {
-                const delta = Math.round((opts.weight - 400) * upm / 20000);
+                // 粗细偏移必须乘以 sizeScale，与预览画布 strokeW = (weight-400)*size/10000 保持 1:1 比例
+                const delta = Math.round((opts.weight - 400) * upm * sizeScale / 20000);
                 if (delta !== 0) {
                     let preBoldXMin = Infinity;
                     for (const contour of g.contours) for (const p of contour) if (p.x < preBoldXMin) preBoldXMin = p.x;
@@ -11802,8 +12759,8 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                                 imageWidth: adjustedGlyphData.width, imageHeight: adjustedGlyphData.height } : null;
                         const vectorGlyph = await imageToGlyph(adjustedGlyphData.imgData, char, 48, 15000, frame);
                         const newGlyph = makeExportGlyph(core, vectorGlyph, adjustedGlyphData, codePoint, sourceGlyph, fontObject);
-                        // VF 母版里，图片／修符字形固定在 400 档外观；否则不同图像轮廓无法保证点结构可插值。
-                        const inheritedWeight = options.vfMaster ? (options.repairWeights?.get(codePoint) ?? 400) : (spec?.weight ?? (excludeCodes.has(codePoint) ? 400 : gDefault.weight));
+                        // VF 母版与「导出为彩图」的修符不继承全局加粗（预览也不对彩图叠加全局粗细，避免位图矢量层被撑粗歪曲；若在「指定」里显式设了粗细则按指定生效）
+                        const inheritedWeight = options.vfMaster ? (options.repairWeights?.get(codePoint) ?? 400) : (spec?.weight ?? (adjustedGlyphData.exportAsColor || excludeCodes.has(codePoint) ? 400 : gDefault.weight));
                         const inheritedItalic = spec && Object.hasOwn(spec, 'italic') ? spec.italic :
                             (excludeCodes.has(codePoint) ? null : gDefault.italic);
                         const inheritedXOffset = spec?.xOffset ?? (excludeCodes.has(codePoint) ? 0 : gDefault.xOffset);
@@ -11818,18 +12775,17 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                         const newGlyphId = fontObject.glyf.length;
                         glyphIndexByCodePoint.set(codePoint, newGlyphId);
                         fontObject.glyf.push(newGlyph);
-                        // 只有显式勾选“导出为彩图”的修符才写 COLR/CPAL（固定原色）；
+                        // 只有显式勾选“导出为彩图”的修符才写 COLR/CPAL（并忠实套用色相/亮度/对比度滤镜，与顶部预览完全一致）；
                         // 未勾选的就是普通字形轮廓，阅读软件按当前字体颜色渲染它（跟随主题/夜览换色）。
-                        // 历史教训：给纯黑修符写 COLR 记录都不行——0xFFFF 前景色索引在目标阅读软件整批不可见，
-                        // CPAL 固定黑能显示但永不跟字体颜色变。
                         if (adjustedGlyphData.exportAsColor) {
                             const colr = await imageToColrLayers(adjustedGlyphData.imgData, 48, 12, 20000, frame);
                             if (!colr) throw new Error('勾选了“导出为彩图”，但没有识别到可用颜色图层');
                             const layerGlyphIds = [];
                             const paletteIndices = [];
                             for (const layer of colr.layers) {
-                                const color = colr.palette[layer.paletteIndex];
-                                const pi = cpalAddColor(color);
+                                const rawColor = colr.palette[layer.paletteIndex];
+                                const styled = applyColorStyle(rawColor, adjustedGlyphData.hue ?? 0, adjustedGlyphData.brightness ?? 100, adjustedGlyphData.fine ?? 50);
+                                const pi = cpalAddColor({ ...styled, a: rawColor.a ?? 255 });
                                 const g = layerPathToGlyf(core, layer.path, adjustedGlyphData, sourceGlyph, fontObject);
                                 if (!g) continue;
                                 applyGlyphGeometry(g, { size: 48, widthScale: spec?.widthScale ?? 100, bakedSpacing: adjustedGlyphData.letterSpacing, letterSpacing: 0, xOffset: inheritedXOffset, baseline: 0, weight: inheritedWeight, italic: inheritedItalic, isColorLayer: true, boldShiftX: newGlyph._boldShiftX || 0 }, upm);
@@ -12754,7 +13710,8 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             if (!t) { box.style.display = 'none'; return; }
             box.style.display = 'grid';
             const fields = [['bg', '背景'], ['surface', '卡片'], ['surface2', '浅底'], ['border', '边框'], ['text', '文字'], ['muted', '次要文字'], ['accent', '强调色']];
-            box.innerHTML = fields.map(([k, label]) => `<label>${label} <input type="color" value="${t[k]}" oninput="editThemeField('${k}', this.value)"></label>`).join('');
+            const eyeSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg>';
+            box.innerHTML = fields.map(([k, label]) => `<label style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span>${label}</span><span style="display:inline-flex;align-items:center;gap:4px"><input type="color" value="${t[k]}" oninput="editThemeField('${k}', this.value)"><button type="button" class="eyedropper-btn" style="height:22px;padding:0 5px" title="吸管取色" aria-label="${label}吸管取色" onclick="event.preventDefault();openUniversalEyedropper(hex=>{editThemeField('${k}',hex);renderThemeEditor();})">${eyeSvg}</button></span></label>`).join('');
         }
         function editThemeField(key, val) {
             const t = _themes.find(x => x.id === _activeThemeId);
@@ -14777,15 +15734,139 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                 previewTextarea.addEventListener('input', syncPreviewSummary);
                 syncPreviewSummary();
             }
-            document.querySelectorAll('.preview-preset-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (!previewTextarea) return;
-                    previewTextarea.value = btn.dataset.text || '';
-                    syncPreviewSummary();
-                    renderAll();
-                    closeAtelierModal('previewTextModal');
-                });
-            });
+            const PREVIEW_PRESETS_KEY = 'font_workshop_preview_presets_v1';
+            const DEFAULT_PREVIEW_TEXT = '我的爱 字体编辑 ❅ 测试';
+            let _editingPresetId = null;
+
+            function loadPreviewPresets() {
+                try {
+                    const raw = localStorage.getItem(PREVIEW_PRESETS_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    if (Array.isArray(parsed)) {
+                        return parsed.filter(x => x && typeof x.name === 'string' && typeof x.text === 'string');
+                    }
+                } catch (_) {}
+                return [];
+            }
+
+            function savePreviewPresets(list) {
+                try { localStorage.setItem(PREVIEW_PRESETS_KEY, JSON.stringify(list)); } catch (_) {}
+            }
+
+            function renderPreviewPresets() {
+                const listEl = $id('previewPresetList');
+                if (!listEl) return;
+                const list = loadPreviewPresets();
+                if (list.length === 0) {
+                    listEl.innerHTML = '<div class="empty-state" style="padding:14px 10px;font-size:12px">暂无自定义样式 · 点击上方「＋ 新建」可保存常用预览文案到本地</div>';
+                    return;
+                }
+                listEl.innerHTML = list.map((p, idx) => `
+                    <div class="preset-item" data-preset-id="${escapeAttribute(p.id)}">
+                        <div class="preset-item-main" onclick="applyPreviewPreset('${escapeAttribute(p.id)}')" title="点击应用此样式">
+                            <div class="preset-item-name">${escapeAttribute(p.name)}</div>
+                            <div class="preset-item-text">${escapeAttribute(p.text.replace(/\n+/g, ' / '))}</div>
+                        </div>
+                        <div class="preset-item-ops">
+                            <button type="button" class="btn btn-sm btn-outline" onclick="movePreviewPreset(${idx},-1)" ${idx === 0 ? 'disabled' : ''} title="上移" aria-label="上移">↑</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="movePreviewPreset(${idx},1)" ${idx === list.length - 1 ? 'disabled' : ''} title="下移" aria-label="下移">↓</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="openPreviewPresetForm('${escapeAttribute(p.id)}')" title="编辑名称与内容">编辑</button>
+                            <button type="button" class="btn btn-sm btn-outline" style="color:#b91c1c;border-color:#fca5a5" onclick="deletePreviewPreset('${escapeAttribute(p.id)}')" title="删除">删</button>
+                        </div>
+                    </div>`).join('');
+            }
+
+            window.applyDefaultPreviewPreset = function() {
+                if (!previewTextarea) return;
+                previewTextarea.value = DEFAULT_PREVIEW_TEXT;
+                syncPreviewSummary();
+                renderAll();
+                window.atelierToast?.('已切换为默认样式');
+            };
+
+            window.applyPreviewPreset = function(id) {
+                const list = loadPreviewPresets();
+                const found = list.find(x => x.id === id);
+                if (!found || !previewTextarea) return;
+                previewTextarea.value = found.text;
+                syncPreviewSummary();
+                renderAll();
+                closeAtelierModal('previewTextModal');
+                window.atelierToast?.(`已应用样式「${found.name}」`);
+            };
+
+            window.openPreviewPresetForm = function(editId) {
+                const form = $id('previewPresetForm');
+                const titleEl = $id('previewPresetFormTitle');
+                const nameInp = $id('previewPresetNameInput');
+                const textInp = $id('previewPresetTextInput');
+                if (!form || !nameInp || !textInp) return;
+                if (editId) {
+                    const found = loadPreviewPresets().find(x => x.id === editId);
+                    if (!found) return;
+                    _editingPresetId = editId;
+                    if (titleEl) titleEl.textContent = '编辑自定义样式';
+                    nameInp.value = found.name;
+                    textInp.value = found.text;
+                } else {
+                    _editingPresetId = null;
+                    if (titleEl) titleEl.textContent = '新建自定义样式';
+                    nameInp.value = '';
+                    textInp.value = previewTextarea ? previewTextarea.value : DEFAULT_PREVIEW_TEXT;
+                }
+                form.classList.add('open');
+                setTimeout(() => nameInp.focus(), 40);
+            };
+
+            window.closePreviewPresetForm = function() {
+                _editingPresetId = null;
+                $id('previewPresetForm')?.classList.remove('open');
+            };
+
+            window.savePreviewPresetForm = function() {
+                const nameInp = $id('previewPresetNameInput');
+                const textInp = $id('previewPresetTextInput');
+                if (!nameInp || !textInp) return;
+                const name = nameInp.value.trim();
+                const text = textInp.value;
+                if (!name) { window.atelierToast?.('请输入样式名称'); nameInp.focus(); return; }
+                if (!text.trim()) { window.atelierToast?.('请输入预览文字内容'); textInp.focus(); return; }
+                const list = loadPreviewPresets();
+                if (_editingPresetId) {
+                    const idx = list.findIndex(x => x.id === _editingPresetId);
+                    if (idx >= 0) {
+                        list[idx].name = name;
+                        list[idx].text = text;
+                    }
+                } else {
+                    list.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name, text });
+                }
+                const wasEdit = Boolean(_editingPresetId);
+                savePreviewPresets(list);
+                renderPreviewPresets();
+                window.closePreviewPresetForm();
+                window.atelierToast?.(wasEdit ? `已更新样式「${name}」` : `已保存样式「${name}」到本地`);
+            };
+
+            window.movePreviewPreset = function(idx, dir) {
+                const list = loadPreviewPresets();
+                const target = idx + dir;
+                if (idx < 0 || idx >= list.length || target < 0 || target >= list.length) return;
+                const [item] = list.splice(idx, 1);
+                list.splice(target, 0, item);
+                savePreviewPresets(list);
+                renderPreviewPresets();
+            };
+
+            window.deletePreviewPreset = function(id) {
+                const list = loadPreviewPresets().filter(x => x.id !== id);
+                savePreviewPresets(list);
+                if (_editingPresetId === id) window.closePreviewPresetForm();
+                renderPreviewPresets();
+                window.atelierToast?.('已删除该样式');
+            };
+
+            renderPreviewPresets();
 
             // ---- Sync Bounds & Auto-Fit Toggles ----
             const boundsCb = $id('previewBoundsToggle');
@@ -15094,6 +16175,15 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             setupInkStudio('global');
             setupInkStudio('specific');
             window.__syncInkStudio = (scope, hex) => inkStudios[scope]?.(hex || '#000000', false);
+            window.__pickInkColor = (scope, hex) => {
+                const picker = $id(scope + 'Color');
+                if (!picker || !hex) return;
+                window.pushAtelierUndo?.();
+                picker.value = hex;
+                picker.dispatchEvent(new Event('input', { bubbles: true }));
+                inkStudios[scope]?.(hex, false);
+            };
+            window.showAtelierToast = window.atelierToast;
 
             // ---- Unified Undo / Redo History Stack (上一步 & 下一步) ----
             const undoStack = [];

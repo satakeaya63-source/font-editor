@@ -4732,7 +4732,7 @@ if(typeof define === 'function' && define.amd){
                                         <button class="tab-btn active" type="button" data-tab="globalTab">全局</button>
                                         <button class="tab-btn" type="button" data-tab="specificTab">指定</button>
                                     </div>
-                                    <button id="btnResetGlobalAll" class="chip-btn" type="button" style="height:36px">全部原样</button>
+                                    <button id="btnResetGlobalAll" class="chip-btn" type="button" style="height:36px">还原</button>
                                 </div>
 
                                 <div class="panel-container">
@@ -4745,15 +4745,15 @@ if(typeof define === 'function' && define.amd){
                                                 <span class="sec-sum-right"><span class="chev">▾</span></span>
                                             </summary>
                                             <div class="details-body">
-                                                <div class="ctrl-row" data-ctrl-key="size" data-default="48" data-slider="globalSize">
+                                                <div class="ctrl-row" data-ctrl-key="size" data-default="100" data-slider="globalSize">
                                                     <div class="ctrl-top">
                                                         <label class="ctrl-label" for="globalSize"><span class="mod-star">✦</span>大小</label>
                                                         <div class="ctrl-val-group">
-                                                            <input type="number" class="ctrl-num-inline" id="globalSizeNum" min="12" max="120" value="48" aria-label="全局大小数值">
-                                                            <span class="val val-pill" id="globalSizeVal" data-reset-slider="globalSize" title="点击恢复原样">原样</span>
+                                                            <input type="number" class="ctrl-num-inline" id="globalSizeNum" min="20" max="420" value="100" aria-label="全局大小百分比">
+                                                            <span class="val val-pill" id="globalSizeVal" data-reset-slider="globalSize" title="点击还原为 100%">100%</span>
                                                         </div>
                                                     </div>
-                                                    <input type="range" class="atelier-slider" id="globalSize" min="12" max="120" value="48">
+                                                    <input type="range" class="atelier-slider" id="globalSize" min="20" max="420" value="100">
                                                 </div>
 
                                                 <div class="ctrl-row" data-ctrl-key="letterSpacing" data-default="0" data-slider="globalLetterSpacing">
@@ -5006,15 +5006,15 @@ if(typeof define === 'function' && define.amd){
                                                     <span class="chev">▾</span>
                                                 </summary>
                                                 <div class="details-body">
-                                                    <div class="ctrl-row" data-ctrl-key="size" data-default="48" data-slider="specificSize">
+                                                    <div class="ctrl-row" data-ctrl-key="size" data-default="100" data-slider="specificSize">
                                                         <div class="ctrl-top">
                                                             <label class="ctrl-label" for="specificSize"><span class="mod-star">✦</span>大小</label>
                                                             <div class="ctrl-val-group">
-                                                                <input type="number" class="ctrl-num-inline" id="specificSizeNum" min="12" max="120" value="48" aria-label="指定大小数值">
-                                                                <span class="val val-pill" id="specificSizeVal" data-reset-slider="specificSize" title="点击恢复原样">原样</span>
+                                                                <input type="number" class="ctrl-num-inline" id="specificSizeNum" min="20" max="420" value="100" aria-label="指定大小百分比">
+                                                                <span class="val val-pill" id="specificSizeVal" data-reset-slider="specificSize" title="点击还原为 100%">100%</span>
                                                             </div>
                                                         </div>
-                                                        <input type="range" class="atelier-slider" id="specificSize" min="12" max="120" value="48">
+                                                        <input type="range" class="atelier-slider" id="specificSize" min="20" max="420" value="100">
                                                     </div>
 
                                                     <div class="ctrl-row" data-ctrl-key="widthScale" data-default="100" data-slider="specificWidthScale">
@@ -7554,7 +7554,16 @@ return ret;
         const ADJUSTMENT_DEFAULTS = Object.freeze({ size: 48, letterSpacing: 0, xOffset: 0, weight: 400, italic: null, lineHeight: 1.4, baseline: 0 });
         // 「未调整」的哨兵值：控件停在这些值上就表示不写、不参与任何计算（导出即原字体）
         const CTRL_DEFAULTS = Object.freeze({ ...ADJUSTMENT_DEFAULTS, fine: 50, brightness: 100, hue: 0 });
-        const ctrlValText = (key, v) => key === 'widthScale' ? v + '%' : (CTRL_DEFAULTS[key] !== undefined && Number(v) === CTRL_DEFAULTS[key]) ? '原样' : String(v);
+        const sizeToPct = (size) => Math.round(((Number(size) || 48) / 48) * 100);
+        const pctToSize = (pct) => {
+            const p = clamp(Number(pct) || 100, 20, 420);
+            return p === 100 ? 48 : +(48 * p / 100).toFixed(4);
+        };
+        const ctrlValText = (key, v) => {
+            if (key === 'widthScale') return v + '%';
+            if (key === 'size') return sizeToPct(v) + '%';
+            return (CTRL_DEFAULTS[key] !== undefined && Number(v) === CTRL_DEFAULTS[key]) ? '原样' : String(v);
+        };
 
         const $ = id => document.getElementById(id);
         const previewOrig = $('previewOrig');
@@ -8223,8 +8232,9 @@ return ret;
                 let v = isNum ? parseFloat(slider.value) : slider.value;
                 if (isNum && isNaN(v)) v = 0;
                 num.value = v;
-                if (val) val.textContent = ctrlValText(stateKey, v);
-                if (isGlobal) { state.global[stateKey] = v; }
+                const stateVal = stateKey === 'size' ? pctToSize(v) : v;
+                if (val) val.textContent = ctrlValText(stateKey, stateVal);
+                if (isGlobal) { state.global[stateKey] = stateVal; }
                 renderAll();
             };
             slider.addEventListener('input', update);
@@ -8234,8 +8244,9 @@ return ret;
                 if (isNum) { const min = parseFloat(slider.min),
                         max = parseFloat(slider.max); if (!isNaN(min) && !isNaN(max)) v = clamp(v, min, max); }
                 slider.value = v;
-                if (val) val.textContent = ctrlValText(stateKey, v);
-                if (isGlobal) { state.global[stateKey] = v; }
+                const stateVal = stateKey === 'size' ? pctToSize(v) : v;
+                if (val) val.textContent = ctrlValText(stateKey, stateVal);
+                if (isGlobal) { state.global[stateKey] = stateVal; }
                 renderAll();
             });
             update();
@@ -8314,7 +8325,7 @@ return ret;
 
         function specificControlValues() {
             return {
-                size: parseFloat($('specificSize').value),
+                size: pctToSize(parseFloat($('specificSize').value)),
                 widthScale: parseFloat($('specificWidthScale').value),
                 letterSpacing: parseFloat($('specificLetterSpacing').value),
                 xOffset: parseFloat($('specificXOffset').value),
@@ -8417,10 +8428,11 @@ return ret;
                 for (const [id, key] of Object.entries(map)) {
                     const el = $(id);
                     if (el && spec[key] !== undefined) {
-                        el.value = spec[key];
+                        const uiVal = key === 'size' ? sizeToPct(spec[key]) : spec[key];
+                        el.value = uiVal;
                         const numId = id + 'Num';
                         const numEl = $(numId);
-                        if (numEl) numEl.value = spec[key];
+                        if (numEl) numEl.value = uiVal;
                         const valId = id + 'Val';
                         const valEl = $(valId);
                         if (valEl) valEl.textContent = ctrlValText(key, spec[key]);
@@ -8667,7 +8679,7 @@ return ret;
         }
 
         function glyphSummaryText(g) {
-            const parts = [`大小 ${g.size}`];
+            const parts = [`大小 ${sizeToPct(g.size)}%`];
             if (g.exportAsColor) parts.push('彩图');
             if (g.hue) parts.push(`色相 ${g.hue}°`);
             return parts.join(' · ');
@@ -8769,8 +8781,8 @@ return ret;
                 </div>
                 <div class="glyph-mini-grid">
                     <div class="glyph-mini-ctrl">
-                        <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
-                        <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value));this.previousElementSibling.lastElementChild.textContent=this.value;window.refreshAllSliderVisuals?.();">
+                        <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${sizeToPct(g.size)}%</span></div>
+                        <input type="range" class="atelier-slider" min="20" max="420" value="${sizeToPct(g.size)}" oninput="updateGlyph(${g.id},'size',pctToSize(parseFloat(this.value)));this.previousElementSibling.lastElementChild.textContent=this.value+'%';window.refreshAllSliderVisuals?.();">
                     </div>
                     <div class="glyph-mini-ctrl">
                         <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
@@ -8996,8 +9008,8 @@ return ret;
                         <div class="controls">
                             <div class="glyph-mini-grid">
                                 <div class="glyph-mini-ctrl">
-                                    <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
-                                    <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
+                                    <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${sizeToPct(g.size)}%</span></div>
+                                    <input type="range" class="atelier-slider" min="20" max="420" value="${sizeToPct(g.size)}" oninput="updateGlyph(${g.id},'size',pctToSize(parseFloat(this.value))); this.previousElementSibling.lastElementChild.textContent=this.value+'%'; window.refreshAllSliderVisuals?.();">
                                 </div>
                                 <div class="glyph-mini-ctrl">
                                     <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
@@ -13282,9 +13294,10 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             for (const key of Object.keys(state.global)) {
                 const slider = $(`global${key.charAt(0).toUpperCase() + key.slice(1)}`);
                 if (slider) {
-                    slider.value = state.global[key];
+                    const uiVal = key === 'size' ? sizeToPct(state.global[key]) : state.global[key];
+                    slider.value = uiVal;
                     const num = $(slider.id + 'Num');
-                    if (num) num.value = state.global[key];
+                    if (num) num.value = uiVal;
                     const val = $(slider.id + 'Val');
                     if (val) val.textContent = ctrlValText(key, state.global[key]);
                 }

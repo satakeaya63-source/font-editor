@@ -2690,10 +2690,12 @@ if(typeof define === 'function' && define.amd){
            ========================================================================= */
         .panel-intro-head {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
+            gap: 10px;
             margin-bottom: 11px;
         }
+        .panel-intro-head > div { min-width: 0; flex: 1; }
         .panel-intro-head h2 {
             font-size: 15px;
             color: var(--ink-strong);
@@ -2702,31 +2704,47 @@ if(typeof define === 'function' && define.amd){
             font-size: 11px;
             color: var(--ink-muted);
             margin-top: 2px;
+            line-height: 1.5;
+        }
+        .panel-intro-ornament {
+            color: var(--accent);
+            font-size: 11.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            letter-spacing: 0.08em;
+            padding-top: 2px;
         }
         .glyph-actions {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 7px;
             margin-bottom: 12px;
         }
         .glyph-actions .btn {
-            justify-content: flex-start;
+            justify-content: center;
             min-height: 36px;
-            padding: 0 10px;
+            padding: 0 8px;
+            font-size: 12px;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
         }
+        .glyph-actions .btn svg { flex-shrink: 0; }
         .glyph-actions-sub {
             grid-column: 1 / -1;
             display: flex;
             gap: 6px;
         }
-        .glyph-actions-sub .btn:first-child { flex: 1; justify-content: center; }
+        .glyph-actions-sub .btn:first-child { flex: 1; justify-content: center; border-style: dashed; }
 
         .empty-state,
         .empty-replace {
             padding: 22px 14px;
             text-align: center;
             color: var(--ink-muted);
-            font-size: 12.5px;
+            font-size: 12px;
             border: 1px dashed var(--line);
             background: var(--paper-elevated);
             margin-top: 8px;
@@ -2736,19 +2754,20 @@ if(typeof define === 'function' && define.amd){
             background: var(--paper-elevated);
             border: 1px solid var(--line);
             margin-bottom: 10px;
-            padding: 10px 11px;
+            padding: 11px 12px;
         }
         .glyph-card-top {
             display: flex;
             align-items: center;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 8px;
         }
         .glyph-item .preview-img {
             width: 44px;
             height: 44px;
             flex-shrink: 0;
-            background: #ffffff;
+            background: var(--paper);
             border: 1px solid var(--line);
             display: flex;
             flex-direction: column;
@@ -2761,6 +2780,7 @@ if(typeof define === 'function' && define.amd){
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
+            padding: 2px;
         }
         .glyph-item .preview-img .px-info {
             position: absolute;
@@ -2770,27 +2790,33 @@ if(typeof define === 'function' && define.amd){
             background: rgba(22, 28, 31, 0.72);
             color: #f2efe7;
             padding: 0 3px;
-            line-height: 12px;
+            line-height: 11px;
         }
         .glyph-target-box {
-            flex: 1;
+            flex: 1 1 110px;
             min-width: 0;
         }
         .glyph-target-line {
             display: flex;
             align-items: center;
             gap: 6px;
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--ink-muted);
+            white-space: nowrap;
         }
         .glyph-target-input {
-            width: 56px;
+            width: 48px;
             text-align: center;
             font-size: 15px;
             font-weight: 600;
-            padding: 3px 6px;
+            padding: 2px 4px !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid var(--line-strong) !important;
+            border-radius: 0 !important;
         }
-        .glyph-target-input.invalid { border-color: #dc2626; }
+        .glyph-target-input:focus { border-bottom-color: var(--accent) !important; }
+        .glyph-target-input.invalid { border-bottom-color: #dc2626 !important; }
         .glyph-target-error {
             display: none;
             font-size: 10.5px;
@@ -2798,6 +2824,26 @@ if(typeof define === 'function' && define.amd){
             margin-top: 2px;
         }
         .glyph-target-error.active { display: block; }
+        .glyph-head-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+        .glyph-origin-btn {
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 9px !important;
+            font-size: 11.5px !important;
+            background: transparent !important;
+            color: var(--accent) !important;
+            border: 1px solid var(--accent) !important;
+        }
+        .glyph-origin-btn:hover {
+            background: var(--accent) !important;
+            color: #ffffff !important;
+        }
 
         .glyph-item .controls .ctrl-row {
             padding: 4px 0;
@@ -2805,14 +2851,15 @@ if(typeof define === 'function' && define.amd){
         .glyph-mini-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 4px 12px;
-            padding: 6px 0 4px;
+            gap: 6px 14px;
+            padding: 8px 0 6px;
             border-top: 1px dotted var(--line);
         }
         .glyph-mini-ctrl {
             display: flex;
             flex-direction: column;
             gap: 2px;
+            min-width: 0;
         }
         .glyph-mini-ctrl-head {
             display: flex;
@@ -2822,12 +2869,12 @@ if(typeof define === 'function' && define.amd){
             color: var(--ink-muted);
         }
         .glyph-mini-ctrl input[type="range"] {
-            height: 20px;
+            height: 22px;
         }
 
         .glyph-color-details {
             margin-top: 6px;
-            padding-top: 6px;
+            padding-top: 7px;
             border-top: 1px dashed var(--line);
         }
         .glyph-color-details > summary {
@@ -2835,40 +2882,63 @@ if(typeof define === 'function' && define.amd){
             color: var(--ink-muted);
             cursor: pointer;
             user-select: none;
-        }
-        .glyph-color-group {
+            list-style: none;
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-top: 6px;
+            justify-content: space-between;
+        }
+        .glyph-color-details > summary::-webkit-details-marker { display: none; }
+        .glyph-color-details > summary::after { content: '▾'; font-size: 11px; transition: transform 140ms ease; }
+        .glyph-color-details[open] > summary::after { transform: rotate(180deg); }
+        .glyph-color-group {
+            display: grid;
+            grid-template-columns: 30px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px;
         }
         .glyph-color-group input[type="color"] {
-            width: 28px;
-            height: 26px;
+            width: 30px;
+            height: 30px;
             padding: 0;
-            border: 1px solid var(--line);
+            border: 1px solid var(--line-strong);
+            border-radius: 50%;
             background: transparent;
             cursor: pointer;
+            overflow: hidden;
         }
-        .rgb-inputs {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-size: 11px;
-            color: var(--ink-muted);
+        .glyph-color-fields {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 5px;
+            min-width: 0;
         }
-        .rgb-inputs input[type="number"] {
-            width: 42px;
-            padding: 2px 3px;
-            font-size: 11px;
+        .glyph-color-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .glyph-color-field span {
+            font-size: 9.5px;
+            color: var(--ink-faint);
+            letter-spacing: 0.04em;
+        }
+        .glyph-color-field input {
+            width: 100%;
+            min-width: 0;
+            padding: 3px 2px !important;
+            font-size: 11.5px !important;
             text-align: center;
-        }
-        .hex-input {
-            width: 72px;
-            padding: 2px 5px;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid var(--line) !important;
+            border-radius: 0 !important;
             font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-            font-size: 11.5px;
+        }
+        .glyph-color-field input:focus { border-bottom-color: var(--accent) !important; }
+        .rgb-inputs {
+            display: contents;
         }
 
         .glyph-item .actions {
@@ -2881,17 +2951,21 @@ if(typeof define === 'function' && define.amd){
             border-top: 1px solid var(--line-soft);
         }
         .glyph-order-btn {
-            min-width: 30px;
-            padding: 2px 7px;
+            min-width: 28px;
+            height: 26px !important;
+            min-height: 26px !important;
+            padding: 0 7px !important;
+            font-size: 11px !important;
         }
         .glyph-color-flag {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            font-size: 11px;
+            gap: 5px;
+            font-size: 11.5px;
             color: var(--ink);
             margin-left: auto;
             cursor: pointer;
+            user-select: none;
         }
         .del-btn {
             display: inline-flex;
@@ -2899,13 +2973,51 @@ if(typeof define === 'function' && define.amd){
             justify-content: center;
             width: 26px;
             height: 26px;
-            border: 1px solid var(--line);
+            border: 1px solid transparent;
             background: transparent;
-            color: var(--ink-muted);
+            color: var(--ink-faint);
             cursor: pointer;
-            font-size: 12px;
+            font-size: 13px;
+            transition: color 140ms ease, border-color 140ms ease;
         }
-        .del-btn:hover { border-color: #dc2626; color: #dc2626; }
+        .del-btn:hover { border-color: var(--line); color: #dc2626; }
+
+        /* Editorial Custom Checkboxes (No ugly browser blue checkboxes!) */
+        #originEditModal input[type="checkbox"],
+        .glyph-color-flag input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            border: 1.2px solid var(--ink-muted);
+            border-radius: 1px;
+            background: var(--paper-elevated);
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 140ms ease, border-color 140ms ease;
+        }
+        #originEditModal input[type="checkbox"]::after,
+        .glyph-color-flag input[type="checkbox"]::after {
+            content: '';
+            width: 8px;
+            height: 5px;
+            border-left: 1.6px solid #ffffff;
+            border-bottom: 1.6px solid #ffffff;
+            transform: rotate(-45deg) translate(1px, -1px) scale(0);
+            transition: transform 120ms ease;
+        }
+        #originEditModal input[type="checkbox"]:checked,
+        .glyph-color-flag input[type="checkbox"]:checked {
+            background: var(--ink-strong);
+            border-color: var(--ink-strong);
+        }
+        #originEditModal input[type="checkbox"]:checked::after,
+        .glyph-color-flag input[type="checkbox"]:checked::after {
+            transform: rotate(-45deg) translate(1px, -1px) scale(1);
+        }
 
         /* =========================================================================
            TAB 3: 字体替换 (Font Replacement & Intra-Font Swap)
@@ -3025,7 +3137,45 @@ if(typeof define === 'function' && define.amd){
             width: 100%;
             min-width: 0;
             text-align: center;
-            font-size: 17px;
+            font-size: 14.5px;
+            padding: 6px 4px !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid var(--line-strong) !important;
+            border-radius: 0 !important;
+            color: var(--ink-strong);
+            transition: border-color 140ms ease;
+        }
+        .swap-row input::placeholder {
+            color: var(--ink-faint);
+            font-size: 12px;
+        }
+        .swap-row input:focus {
+            border-bottom-color: var(--accent) !important;
+        }
+        .swap-row .swap-arrow {
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 700;
+            user-select: none;
+        }
+        .swap-row .swap-del-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--ink-faint);
+            font-size: 15px;
+            cursor: pointer;
+            transition: color 140ms ease, border-color 140ms ease;
+        }
+        .swap-row .swap-del-btn:hover {
+            color: var(--accent);
+            border-color: var(--line);
         }
         .feature-title-row {
             display: flex;
@@ -3492,8 +3642,8 @@ if(typeof define === 'function' && define.amd){
             display: none;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
-            padding: 6px 10px;
+            gap: 10px;
+            padding: 8px 12px;
             border-top: 1px solid var(--line);
             background: var(--paper-elevated);
             font-size: 11.5px;
@@ -3502,16 +3652,49 @@ if(typeof define === 'function' && define.amd){
         .origin-view-strip label {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 6px;
+            flex: 1 1 130px;
+            min-width: 0;
         }
-        .origin-view-strip input[type="range"] { width: 78px; }
+        .origin-view-strip input[type="range"] { flex: 1; min-width: 68px; height: 22px; }
+
+        .origin-hist-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-width: 28px;
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 7px !important;
+            font-size: 11.5px !important;
+        }
+        .origin-hist-btn:disabled {
+            opacity: 0.35;
+            pointer-events: none;
+        }
 
         .origin-context-bar {
             flex-shrink: 0;
-            padding: 7px 10px;
+            padding: 8px 11px;
             border-top: 1px solid var(--line);
             background: var(--paper);
-            font-size: 12px;
+            font-size: 11.5px;
+        }
+        .origin-context-bar input[type="number"],
+        .origin-color-drawer input[type="number"],
+        .origin-color-drawer input[type="text"] {
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid var(--line-strong) !important;
+            border-radius: 0 !important;
+            text-align: center;
+            font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+        }
+        .origin-context-bar input[type="number"]:focus,
+        .origin-color-drawer input[type="number"]:focus,
+        .origin-color-drawer input[type="text"]:focus {
+            border-bottom-color: var(--accent) !important;
         }
         .origin-ctx-panel {
             display: none;
@@ -3533,7 +3716,7 @@ if(typeof define === 'function' && define.amd){
         .origin-color-drawer {
             display: none;
             flex-shrink: 0;
-            padding: 9px 10px;
+            padding: 9px 11px;
             border-top: 1px dashed var(--line);
             background: var(--paper-elevated);
         }
@@ -3567,20 +3750,20 @@ if(typeof define === 'function' && define.amd){
         .color-wheel-wrap .sliders {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 4px;
             flex: 1;
-            min-width: 130px;
+            min-width: 140px;
         }
         .color-wheel-wrap .sliders .slider-row {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             font-size: 11px;
             color: var(--ink-muted);
         }
-        .color-wheel-wrap .sliders .slider-row input[type="range"] { flex: 1; }
-        .color-wheel-wrap .sliders .slider-row input[type="number"] { width: 42px; padding: 1px 3px; font-size: 11px; }
-        .color-wheel-wrap .sliders .slider-row .val { min-width: 24px; text-align: right; font-size: 11px; }
+        .color-wheel-wrap .sliders .slider-row input[type="range"] { flex: 1; height: 20px; }
+        .color-wheel-wrap .sliders .slider-row input[type="number"] { width: 38px; padding: 1px 2px; font-size: 11px; }
+        .color-wheel-wrap .sliders .slider-row .val { display: none; }
 
         .studio-tool-dock {
             flex-shrink: 0;
@@ -3600,9 +3783,9 @@ if(typeof define === 'function' && define.amd){
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 2px;
+            gap: 3px;
             min-width: 50px;
-            height: 44px;
+            height: 46px;
             padding: 0 6px;
             border: 1px solid transparent;
             border-radius: 2px;
@@ -3612,7 +3795,15 @@ if(typeof define === 'function' && define.amd){
             cursor: pointer;
             transition: all 140ms ease;
         }
-        .studio-tool-btn .tool-ico { font-size: 14px; line-height: 1; }
+        .studio-tool-btn:hover { color: var(--ink-strong); border-color: var(--line); }
+        .studio-tool-btn .tool-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            line-height: 1;
+        }
         .studio-tool-btn.active-tool {
             background: var(--ink-strong);
             color: var(--paper);
@@ -4582,17 +4773,32 @@ if(typeof define === 'function' && define.amd){
                                         <h2 class="font-editorial-cn">单字与符号修补</h2>
                                         <p>默认导出纯黑随主题变色；保留原色请勾选对应修符「导出为彩图」</p>
                                     </div>
-                                    <span style="color:var(--accent);font-size:12px">☾ ✦ ☽</span>
+                                    <span class="panel-intro-ornament" aria-hidden="true">☾ ✦ ☽</span>
                                 </div>
                                 <div class="glyph-actions">
-                                    <button class="btn" type="button" onclick="document.getElementById('imageInput').click()">📎 相册/拍照</button>
+                                    <button class="btn" type="button" onclick="document.getElementById('imageInput').click()">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6-2-2-5 5"/></svg>
+                                        <span>相册/拍照</span>
+                                    </button>
                                     <input type="file" id="imageInput" accept="image/*,.svg" multiple style="display:none" onchange="importImages(event)">
-                                    <button class="btn" type="button" onclick="document.getElementById('imageFileInput').click()">📁 从文件选择</button>
+                                    <button class="btn" type="button" onclick="document.getElementById('imageFileInput').click()">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></svg>
+                                        <span>从文件选择</span>
+                                    </button>
                                     <input type="file" id="imageFileInput" multiple style="display:none" onchange="importImages(event)">
-                                    <button class="btn" type="button" onclick="openDrawModal()">🎨 透明画板</button>
-                                    <button class="btn btn-success" type="button" onclick="createSymbolGlyph()">✦ 新增符号</button>
+                                    <button class="btn" type="button" onclick="openDrawModal()">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                        <span>透明画板</span>
+                                    </button>
+                                    <button class="btn btn-success" type="button" onclick="createSymbolGlyph()">
+                                        <span style="color:var(--accent);font-size:12px">✦</span>
+                                        <span>新增符号</span>
+                                    </button>
                                     <div class="glyph-actions-sub">
-                                        <button class="btn" type="button" onclick="openQuickMatch()">⚡ 快速匹配（PNG/SVG · Emoji）</button>
+                                        <button class="btn" type="button" onclick="openQuickMatch()">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                            <span>快速匹配（PNG/SVG · Emoji）</span>
+                                        </button>
                                         <button class="btn btn-outline" type="button" style="width:36px;padding:0;justify-content:center" title="快速匹配说明" onclick="openQuickMatchHelp()">?</button>
                                     </div>
                                 </div>
@@ -4608,7 +4814,10 @@ if(typeof define === 'function' && define.amd){
                                     <button class="replace-tab-btn" type="button" onclick="switchReplaceTab(this, 'replaceTabInner')">字体内互换</button>
                                 </div>
                                 <div class="replace-toolbar">
-                                    <button class="btn btn-sm btn-success" type="button" onclick="openFontImportModal()">📂 导入／管理字体</button>
+                                    <button class="btn btn-sm btn-success" type="button" onclick="openFontImportModal()">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></svg>
+                                        <span>导入／管理字体</span>
+                                    </button>
                                 </div>
 
                                 <div id="replaceTabBetween" class="replace-tab-panel active">
@@ -4628,16 +4837,22 @@ if(typeof define === 'function' && define.amd){
                                                 <strong style="font-size:13.5px">字体内字符互换</strong>
                                                 <div class="feature-help">“左边字符”改成“右边字符”图样，按快照同时执行（a→b, b→c, c→a 真互换），实时同步顶部预览。</div>
                                             </div>
-                                            <button class="btn btn-sm" type="button" onclick="openSwapQuickModal()">⚡ 快速匹配</button>
+                                            <button class="btn btn-sm" type="button" onclick="openSwapQuickModal()">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                                <span>快速匹配</span>
+                                            </button>
                                         </div>
-                                        <label style="display:block;margin-top:10px;font-size:12px;">要操作哪个字体
+                                        <label style="display:block;margin-top:10px;font-size:11.5px;color:var(--ink-muted)">要操作哪个字体
                                             <select id="swapFontSelect" style="width:100%;margin-top:4px" onchange="renderSwapRows(); renderAll();"></select>
                                         </label>
                                         <div id="swapRows"></div>
-                                        <div class="inline-actions" style="margin-top:10px;">
+                                        <div class="inline-actions" style="margin-top:12px;">
                                             <button class="btn btn-sm btn-outline" type="button" onclick="addSwapRow()">＋ 添加一行</button>
                                             <button class="btn btn-sm btn-success" type="button" onclick="executeSwapRows()">执行互换</button>
-                                            <button class="btn btn-sm btn-outline" type="button" onclick="undoReplacementSwap()">↩️ 上一步</button>
+                                            <button class="btn btn-sm btn-outline" type="button" onclick="undoReplacementSwap()">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a5 5 0 0 1 0 10h-2"/></svg>
+                                                <span>上一步</span>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -5090,20 +5305,25 @@ if(typeof define === 'function' && define.amd){
         </div>
     </div>
 
-    <!-- 重构版移动端三层「原始编辑」Studio (All Original IDs 100% Preserved!) -->
+    <!-- 重构版移动端三层「原始编辑」Studio (All Original IDs 100% Preserved + Redo + Unified Sliders & SVG Icons!) -->
     <div class="modal-overlay" id="originEditModal">
         <div class="modal">
             <div class="origin-studio-head">
-                <div style="display:flex;align-items:center;gap:8px">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0">
                     <button class="btn btn-sm btn-outline" type="button" onclick="closeOriginEdit()">取消</button>
                     <div class="origin-studio-title">
                         <span>原始编辑</span>
                         <span class="layer-badge" id="originEditTitle">修符</span>
                     </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px">
-                    <button class="btn btn-sm btn-outline" id="originUndo" type="button" onclick="undoOriginEdit()">↩️ 撤销</button>
-                    <button class="btn btn-sm btn-success" type="button" onclick="confirmOriginEdit()">确认返回</button>
+                <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                    <button class="btn btn-sm btn-outline origin-hist-btn" id="originUndo" type="button" onclick="undoOriginEdit()" title="上一步 / 撤回" aria-label="上一步">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a5 5 0 0 1 0 10h-2"/></svg>
+                    </button>
+                    <button class="btn btn-sm btn-outline origin-hist-btn" id="originRedo" type="button" onclick="redoOriginEdit()" title="下一步 / 重做" aria-label="下一步" disabled>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a5 5 0 0 0 0 10h2"/></svg>
+                    </button>
+                    <button class="btn btn-sm btn-success" type="button" onclick="confirmOriginEdit()">确认</button>
                 </div>
             </div>
 
@@ -5130,8 +5350,8 @@ if(typeof define === 'function' && define.amd){
 
                 <!-- Collapsible View Zoom/Rotate Strip -->
                 <div class="origin-view-strip" id="originViewStrip">
-                    <label>缩放 <input type="range" id="viewZoom" min="0.2" max="5" step="0.01" value="1"><span class="val font-mono-num" id="viewZoomVal">1.00</span></label>
-                    <label>旋转 <input type="range" id="viewRotate" min="-180" max="180" value="0"><span class="val font-mono-num" id="viewRotateVal">0°</span></label>
+                    <label><span>缩放</span><input type="range" id="viewZoom" class="atelier-slider" min="0.2" max="5" step="0.01" value="1"><span class="val font-mono-num" id="viewZoomVal">1.00</span></label>
+                    <label><span>旋转</span><input type="range" id="viewRotate" class="atelier-slider" min="-180" max="180" value="0"><span class="val font-mono-num" id="viewRotateVal">0°</span></label>
                     <span class="feature-help">双指平移/缩放/旋转 · 中键/右键平移</span>
                 </div>
             </div>
@@ -5144,7 +5364,7 @@ if(typeof define === 'function' && define.amd){
                     <label style="display:flex;align-items:center;gap:6px;flex:1;min-width:130px">
                         <span>笔触</span>
                         <input type="range" id="originBrushSize" min="1" max="500" value="6" class="atelier-slider" style="height:22px;flex:1">
-                        <input type="number" id="originBrushSizeNum" min="1" max="500" value="6" style="width:46px;padding:2px 4px;font-size:11.5px">
+                        <input type="number" id="originBrushSizeNum" min="1" max="500" value="6" style="width:44px;padding:2px 2px;font-size:11.5px">
                         <span class="val font-mono-num" id="originBrushSizeVal" style="display:none">6</span>
                     </label>
                     <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;cursor:pointer"><input type="checkbox" id="originLockTransp"> 锁透明</label>
@@ -5152,12 +5372,12 @@ if(typeof define === 'function' && define.amd){
 
                 <!-- Move / Layer Transform -->
                 <div id="origCtxMove" class="origin-ctx-panel">
-                    <label style="display:inline-flex;align-items:center;gap:3px">X <input type="number" id="originLayerX" value="0" step="1" style="width:50px;padding:2px 4px"></label>
-                    <label style="display:inline-flex;align-items:center;gap:3px">Y <input type="number" id="originLayerY" value="0" step="1" style="width:50px;padding:2px 4px"></label>
-                    <label style="display:inline-flex;align-items:center;gap:4px">缩放 <input type="range" id="originGlyphScale" min="0.05" max="5" step="0.01" value="1" style="width:56px"><input type="number" id="originGlyphScaleNum" min="0.05" max="5" value="1" step="0.01" style="width:48px;padding:2px 4px"></label>
-                    <label style="display:inline-flex;align-items:center;gap:4px">旋转 <input type="range" id="originGlyphRotate" min="-180" max="180" value="0" style="width:56px"><input type="number" id="originGlyphRotateNum" min="-180" max="180" value="0" step="1" style="width:46px;padding:2px 4px"></label>
-                    <button class="btn btn-sm btn-outline" type="button" onclick="mirrorOriginLayer('h')">⟷ 镜像</button>
-                    <button class="btn btn-sm btn-outline" type="button" onclick="mirrorOriginLayer('v')">↕ 翻转</button>
+                    <label style="display:inline-flex;align-items:center;gap:3px">X <input type="number" id="originLayerX" value="0" step="1" style="width:44px;padding:2px 2px"></label>
+                    <label style="display:inline-flex;align-items:center;gap:3px">Y <input type="number" id="originLayerY" value="0" step="1" style="width:44px;padding:2px 2px"></label>
+                    <label style="display:inline-flex;align-items:center;gap:5px;flex:1 1 130px"><span>缩放</span><input type="range" id="originGlyphScale" class="atelier-slider" min="0.05" max="5" step="0.01" value="1" style="flex:1;min-width:54px;height:20px"><input type="number" id="originGlyphScaleNum" min="0.05" max="5" value="1" step="0.01" style="width:44px;padding:2px 2px"></label>
+                    <label style="display:inline-flex;align-items:center;gap:5px;flex:1 1 130px"><span>旋转</span><input type="range" id="originGlyphRotate" class="atelier-slider" min="-180" max="180" value="0" style="flex:1;min-width:54px;height:20px"><input type="number" id="originGlyphRotateNum" min="-180" max="180" value="0" step="1" style="width:42px;padding:2px 2px"></label>
+                    <button class="btn btn-sm btn-outline" type="button" onclick="mirrorOriginLayer('h')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18"/><path d="M8 7l-5 5 5 5z"/><path d="M16 7l5 5-5 5z" stroke-dasharray="2 1.5"/></svg><span>镜像</span></button>
+                    <button class="btn btn-sm btn-outline" type="button" onclick="mirrorOriginLayer('v')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18"/><path d="M7 8l5-5 5 5z"/><path d="M7 16l5 5 5-5z" stroke-dasharray="2 1.5"/></svg><span>翻转</span></button>
                     <button class="btn btn-sm btn-outline" type="button" onclick="resetCurrentLayer()">重置层</button>
                 </div>
 
@@ -5170,8 +5390,8 @@ if(typeof define === 'function' && define.amd){
                             <option value="subtract">减少</option>
                         </select>
                     </label>
-                    <button class="btn btn-sm btn-outline" type="button" onclick="newLayerFromSelection()">⊞ 提取新层</button>
-                    <button class="btn btn-sm btn-outline" type="button" onclick="clearOriginSelection()">✕ 取消选区</button>
+                    <button class="btn btn-sm btn-outline" type="button" onclick="newLayerFromSelection()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="12" height="12"/><rect x="9" y="9" width="12" height="12"/></svg><span>提取新层</span></button>
+                    <button class="btn btn-sm btn-outline" type="button" onclick="clearOriginSelection()">取消选区</button>
                 </div>
 
                 <!-- Shape -->
@@ -5202,24 +5422,24 @@ if(typeof define === 'function' && define.amd){
                 <div class="color-wheel-wrap">
                     <div class="wheel" id="originWheel"><div class="dot" id="originWheelDot"></div></div>
                     <div class="sliders">
-                        <div class="slider-row"><span>R</span><input type="range" id="originR" min="0" max="255" value="0"><input type="number" id="originRNum" value="0"><span class="val" id="originRVal">0</span></div>
-                        <div class="slider-row"><span>G</span><input type="range" id="originG" min="0" max="255" value="0"><input type="number" id="originGNum" value="0"><span class="val" id="originGVal">0</span></div>
-                        <div class="slider-row"><span>B</span><input type="range" id="originB" min="0" max="255" value="0"><input type="number" id="originBNum" value="0"><span class="val" id="originBVal">0</span></div>
+                        <div class="slider-row"><span>R</span><input type="range" id="originR" class="atelier-slider" min="0" max="255" value="0"><input type="number" id="originRNum" value="0"><span class="val" id="originRVal">0</span></div>
+                        <div class="slider-row"><span>G</span><input type="range" id="originG" class="atelier-slider" min="0" max="255" value="0"><input type="number" id="originGNum" value="0"><span class="val" id="originGVal">0</span></div>
+                        <div class="slider-row"><span>B</span><input type="range" id="originB" class="atelier-slider" min="0" max="255" value="0"><input type="number" id="originBNum" value="0"><span class="val" id="originBVal">0</span></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Bottom Thumb-Reachable Scrollable 9-Tool Dock -->
+            <!-- Bottom Thumb-Reachable Scrollable 9-Tool Dock (Crisp Editorial Monochrome SVGs!) -->
             <div class="studio-tool-dock" role="toolbar" aria-label="原始编辑工具栏">
-                <button class="studio-tool-btn active-tool" id="toolBrush" type="button" onclick="setOriginTool('brush')"><span class="tool-ico">✎</span><span>画笔</span></button>
-                <button class="studio-tool-btn" id="toolEraser" type="button" onclick="setOriginTool('eraser')"><span class="tool-ico">⌫</span><span>橡皮</span></button>
-                <button class="studio-tool-btn" id="toolMove" type="button" onclick="setOriginTool('move')"><span class="tool-ico">✥</span><span>移动</span></button>
-                <button class="studio-tool-btn" id="toolSelect" type="button" onclick="setOriginTool('select')"><span class="tool-ico">▭</span><span>矩形</span></button>
-                <button class="studio-tool-btn" id="toolLasso" type="button" onclick="setOriginTool('lasso')"><span class="tool-ico">◌</span><span>套索</span></button>
-                <button class="studio-tool-btn" id="toolLiquify" type="button" onclick="setOriginTool('liquify')"><span class="tool-ico">≈</span><span>液化</span></button>
-                <button class="studio-tool-btn" id="toolShape" type="button" onclick="setOriginTool('shape')"><span class="tool-ico">◇</span><span>形状</span></button>
-                <button class="studio-tool-btn" id="toolSmudge" type="button" onclick="setOriginTool('smudge')"><span class="tool-ico">〰</span><span>涂抹</span></button>
-                <button class="studio-tool-btn" id="toolEyedropper" type="button" onclick="setOriginTool('eyedropper')"><span class="tool-ico">◎</span><span>吸管</span></button>
+                <button class="studio-tool-btn active-tool" id="toolBrush" type="button" onclick="setOriginTool('brush')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg></span><span>画笔</span></button>
+                <button class="studio-tool-btn" id="toolEraser" type="button" onclick="setOriginTool('eraser')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></span><span>橡皮</span></button>
+                <button class="studio-tool-btn" id="toolMove" type="button" onclick="setOriginTool('move')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/><path d="m9 5 3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></span><span>移动</span></button>
+                <button class="studio-tool-btn" id="toolSelect" type="button" onclick="setOriginTool('select')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5"><rect x="4" y="4" width="16" height="16" rx="1"/></svg></span><span>矩形</span></button>
+                <button class="studio-tool-btn" id="toolLasso" type="button" onclick="setOriginTool('lasso')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="10" rx="8" ry="6" stroke-dasharray="3 2"/><path d="M8 15.5c-1.5 1.8-1 4 1.2 4.5 1.8.4 3.3-.8 2.8-2.5"/></svg></span><span>套索</span></button>
+                <button class="studio-tool-btn" id="toolLiquify" type="button" onclick="setOriginTool('liquify')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8c3-3 6 3 9 0s6 3 9 0"/><path d="M3 13c3-3 6 3 9 0s6 3 9 0"/><path d="M3 18c3-3 6 3 9 0s6 3 9 0"/></svg></span><span>液化</span></button>
+                <button class="studio-tool-btn" id="toolShape" type="button" onclick="setOriginTool('shape')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 3 21 12 12 21 3 12"/></svg></span><span>形状</span></button>
+                <button class="studio-tool-btn" id="toolSmudge" type="button" onclick="setOriginTool('smudge')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2 3.5-6 7-6 11a6 6 0 0 0 12 0c0-4-4-7.5-6-11Z"/><path d="M9.5 14.5c.3 1.5 1.5 2.5 3 2.5"/></svg></span><span>涂抹</span></button>
+                <button class="studio-tool-btn" id="toolEyedropper" type="button" onclick="setOriginTool('eyedropper')"><span class="tool-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3Z"/></svg></span><span>吸管</span></button>
             </div>
         </div>
     </div>
@@ -7123,6 +7343,7 @@ return ret;
 
             const totalHeight = rows.reduce((sum, row) => sum + row.boxHeight, 0);
             let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            let boxMinY = Infinity, boxMaxY = -Infinity;
             let rowTop = -totalHeight / 2;
             for (const row of rows) {
                 const baselineY = rowTop + (row.boxHeight - row.contentHeight) / 2 + row.ascent;
@@ -7130,13 +7351,28 @@ return ret;
                 for (const r of row.records) {
                     const drawX = x + (Number(r.style.letterSpacing) || 0) / 2 + (Number(r.style.xOffset) || 0) + (r.glyph ? (Number(r.glyph.xOffset) || 0) : 0);
                     const y = baselineY + (Number(r.style.baseline) || 0);
-                    const strokePad = Math.max(0, ((Number(r.style.weight) || 400) - 400) * r.size / 18000);
+                    const strokePad = Math.max(0, ((Number(r.style.weight) || 400) - 400) * r.size / 14000);
                     const slantPad = Math.abs(Math.tan((Number(r.style.italic) || 0) * Math.PI / 180)) * r.size * 0.85;
                     let gx1 = drawX - strokePad - slantPad;
                     let gx2 = drawX + r.width * r.horizontalScale + strokePad + slantPad;
-                    let gy1 = y - ascentRatio * r.size - strokePad;
-                    let gy2 = y + descentRatio * r.size + strokePad;
-                    if (!r.glyph) {
+                    const fallbackGy1 = y - ascentRatio * r.size - strokePad;
+                    const fallbackGy2 = y + descentRatio * r.size + strokePad;
+                    if (fallbackGy1 < boxMinY) boxMinY = fallbackGy1;
+                    if (fallbackGy2 > boxMaxY) boxMaxY = fallbackGy2;
+                    let hasInkY = false;
+                    let gy1 = fallbackGy1, gy2 = fallbackGy2;
+                    if (r.glyph) {
+                        const img = getGlyphImage(r.glyph);
+                        const natW = (img && img.complete && img.naturalWidth) ? img.naturalWidth : (r.glyph.width || 48);
+                        const natH = (img && img.complete && img.naturalHeight) ? img.naturalHeight : (r.glyph.height || 48);
+                        const frameW = r.glyph.frameWidth || natW, frameH = r.glyph.frameHeight || natH;
+                        const baselineFrameH = Math.max(frameW, frameH, 1);
+                        const ratio = r.size / baselineFrameH;
+                        const dh = natH * ratio;
+                        gy1 = y - (natH + baselineFrameH) * ratio / 2 - strokePad;
+                        gy2 = gy1 + dh + strokePad * 2;
+                        hasInkY = true;
+                    } else if (!/^\s$/.test(r.ch)) {
                         try {
                             const bb = r.drawFont.getPath(r.ch, drawX, y, r.size).getBoundingBox();
                             if (Number.isFinite(bb.x1) && Number.isFinite(bb.y1) && (bb.x2 > bb.x1 || bb.y2 > bb.y1)) {
@@ -7144,19 +7380,26 @@ return ret;
                                 gx2 = Math.max(gx2, drawX + (bb.x2 - drawX) * r.horizontalScale + strokePad + slantPad);
                                 gy1 = bb.y1 - strokePad;
                                 gy2 = bb.y2 + strokePad;
+                                hasInkY = true;
                             }
                         } catch (_) {}
                     }
                     if (gx1 < minX) minX = gx1;
                     if (gx2 > maxX) maxX = gx2;
-                    if (gy1 < minY) minY = gy1;
-                    if (gy2 > maxY) maxY = gy2;
+                    if (hasInkY) {
+                        if (gy1 < minY) minY = gy1;
+                        if (gy2 > maxY) maxY = gy2;
+                    }
                     x += r.advance;
                 }
                 rowTop += row.boxHeight;
             }
             if (!Number.isFinite(minX)) {
-                minX = -60; maxX = 60; minY = -totalHeight / 2; maxY = totalHeight / 2;
+                minX = -60; maxX = 60;
+            }
+            if (!Number.isFinite(minY)) {
+                minY = Number.isFinite(boxMinY) ? boxMinY : -totalHeight / 2;
+                maxY = Number.isFinite(boxMaxY) ? boxMaxY : totalHeight / 2;
             }
             return { rows, totalHeight, bounds: { minX, maxX, minY, maxY }, gs };
         }
@@ -7266,6 +7509,8 @@ return ret;
                                 } else {
                                     path.fill = outputColor;
                                     if (strokeW > 0) {
+                                        ctx.lineJoin = 'round';
+                                        ctx.lineCap = 'round';
                                         path.stroke = outputColor;
                                         path.strokeWidth = strokeW;
                                     }
@@ -7453,6 +7698,7 @@ return ret;
                     $('fontStatus').textContent = `✅ ${file.name} (${font.familyName || '未知'})`;
                     logStatus(`✅ 字体解析成功！家族名: ${font.familyName || '未知'}`, 'success');
                     renderAll();
+                    requestAnimationFrame(() => renderAll());
                     renderSwapFontOptions();
                     v5ResetMainSwapUndo(uiText('已载入新字体'));
                     v5RefreshSpecificTargets();
@@ -7939,51 +8185,57 @@ return ret;
                         <div class="glyph-target-box">
                             <div class="glyph-target-line">
                                 <label>目标字符</label>
-                                <input type="text" class="glyph-target-input${g.char ? '' : ' invalid'}" data-id="${g.id}" aria-label="要替换或新增的字符或符号" aria-invalid="${g.char ? 'false' : 'true'}" value="${charAttr}" maxlength="2" oninput="setGlyphTarget(${g.id},this.value,this)" onchange="v5FlushGlyphTargetRefresh()">
+                                <input type="text" class="glyph-target-input${g.char ? '' : ' invalid'}" data-id="${g.id}" aria-label="要替换或新增的字符或符号" aria-invalid="${g.char ? 'false' : 'true'}" value="${charAttr}" maxlength="2" placeholder="字底" oninput="setGlyphTarget(${g.id},this.value,this)" onchange="v5FlushGlyphTargetRefresh()">
                             </div>
-                            <div class="glyph-target-error${g.char ? '' : ' active'}" data-id="${g.id}">请选择要替换或新增的字符/符号</div>
+                            <div class="glyph-target-error${g.char ? '' : ' active'}" data-id="${g.id}">请填写要替换或新增的单个字符</div>
                         </div>
-                        <button class="btn btn-sm btn-primary" type="button" onclick="openOriginEdit(${g.id})">原始编辑</button>
-                        <button class="del-btn" type="button" aria-label="删除此修符" onclick="removeGlyph(${g.id})">✕</button>
+                        <div class="glyph-head-actions">
+                            <button class="btn btn-sm glyph-origin-btn" type="button" onclick="openOriginEdit(${g.id})">原始编辑</button>
+                            <button class="del-btn" type="button" aria-label="删除此修符" onclick="removeGlyph(${g.id})">×</button>
+                        </div>
                     </div>
                     <div class="controls">
                         <div class="glyph-mini-grid">
                             <div class="glyph-mini-ctrl">
                                 <div class="glyph-mini-ctrl-head"><span>大小</span><span class="val font-mono-num">${g.size}</span></div>
-                                <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                <input type="range" class="atelier-slider" min="8" max="120" value="${g.size}" oninput="updateGlyph(${g.id},'size',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                             </div>
                             <div class="glyph-mini-ctrl">
                                 <div class="glyph-mini-ctrl-head"><span>字距</span><span class="val font-mono-num">${g.letterSpacing}</span></div>
-                                <input type="range" class="atelier-slider" min="-10" max="30" value="${g.letterSpacing}" oninput="updateGlyph(${g.id},'letterSpacing',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                <input type="range" class="atelier-slider" min="-10" max="30" value="${g.letterSpacing}" oninput="updateGlyph(${g.id},'letterSpacing',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                             </div>
                             <div class="glyph-mini-ctrl">
                                 <div class="glyph-mini-ctrl-head"><span>左右</span><span class="val font-mono-num">${g.xOffset}</span></div>
-                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.xOffset}" oninput="updateGlyph(${g.id},'xOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.xOffset}" oninput="updateGlyph(${g.id},'xOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                             </div>
                             <div class="glyph-mini-ctrl">
                                 <div class="glyph-mini-ctrl-head"><span>上下</span><span class="val font-mono-num">${g.yOffset}</span></div>
-                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.yOffset}" oninput="updateGlyph(${g.id},'yOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                <input type="range" class="atelier-slider" min="-40" max="40" value="${g.yOffset}" oninput="updateGlyph(${g.id},'yOffset',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                             </div>
                         </div>
                         <details class="glyph-color-details"${g.exportAsColor ? ' open' : ''}>
                             <summary>色彩与滤镜（HEX / RGB / 对比度 / 亮度 / 色相）</summary>
                             <div class="glyph-color-group">
-                                <input type="color" id="${prefix}_picker" value="${colorAttr}">
-                                <div class="rgb-inputs"><span>R</span><input type="number" id="${prefix}_r" min="0" max="255" value="${rgb.r}"><span>G</span><input type="number" id="${prefix}_g" min="0" max="255" value="${rgb.g}"><span>B</span><input type="number" id="${prefix}_b" min="0" max="255" value="${rgb.b}"></div>
-                                <input type="text" class="hex-input" id="${prefix}_hex" value="${colorAttr}" maxlength="7">
+                                <input type="color" id="${prefix}_picker" value="${colorAttr}" title="选择修符颜色">
+                                <div class="glyph-color-fields">
+                                    <label class="glyph-color-field"><span>HEX</span><input type="text" class="hex-input" id="${prefix}_hex" value="${colorAttr}" maxlength="7"></label>
+                                    <label class="glyph-color-field"><span>R</span><input type="number" id="${prefix}_r" min="0" max="255" value="${rgb.r}"></label>
+                                    <label class="glyph-color-field"><span>G</span><input type="number" id="${prefix}_g" min="0" max="255" value="${rgb.g}"></label>
+                                    <label class="glyph-color-field"><span>B</span><input type="number" id="${prefix}_b" min="0" max="255" value="${rgb.b}"></label>
+                                </div>
                             </div>
-                            <div class="glyph-mini-grid" style="margin-top:6px">
+                            <div class="glyph-mini-grid" style="margin-top:8px">
                                 <div class="glyph-mini-ctrl">
                                     <div class="glyph-mini-ctrl-head"><span>对比度</span><span class="val font-mono-num">${g.fine}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="100" value="${g.fine}" oninput="updateGlyph(${g.id},'fine',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                    <input type="range" class="atelier-slider" min="0" max="100" value="${g.fine}" oninput="updateGlyph(${g.id},'fine',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                                 </div>
                                 <div class="glyph-mini-ctrl">
                                     <div class="glyph-mini-ctrl-head"><span>亮度</span><span class="val font-mono-num">${g.brightness}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="200" value="${g.brightness}" oninput="updateGlyph(${g.id},'brightness',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                    <input type="range" class="atelier-slider" min="0" max="200" value="${g.brightness}" oninput="updateGlyph(${g.id},'brightness',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                                 </div>
                                 <div class="glyph-mini-ctrl" style="grid-column:span 2">
                                     <div class="glyph-mini-ctrl-head"><span>色相</span><span class="val font-mono-num">${g.hue}</span></div>
-                                    <input type="range" class="atelier-slider" min="0" max="360" value="${g.hue}" oninput="updateGlyph(${g.id},'hue',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value;">
+                                    <input type="range" class="atelier-slider" min="0" max="360" value="${g.hue}" oninput="updateGlyph(${g.id},'hue',parseFloat(this.value)); this.previousElementSibling.lastElementChild.textContent=this.value; window.refreshAllSliderVisuals?.();">
                                 </div>
                             </div>
                         </details>
@@ -7993,7 +8245,7 @@ return ret;
                         <button class="btn btn-sm glyph-order-btn" type="button" aria-label="上移此修符" title="上移" onclick="moveGlyph(${g.id},'up')">↑</button>
                         <button class="btn btn-sm glyph-order-btn" type="button" aria-label="下移此修符" title="下移" onclick="moveGlyph(${g.id},'down')">↓</button>
                         <label class="glyph-color-flag"><input type="checkbox" ${g.exportAsColor ? 'checked' : ''} onchange="updateGlyph(${g.id},'exportAsColor',this.checked)"> 导出为彩图</label>
-                        <button class="btn btn-sm btn-outline" type="button" style="min-height:24px;padding:0 6px" aria-label="导出为彩图说明" onclick="alert('勾选后，本ttf导入阅读软件时，此字符将会永久保留导入时的颜色，不会随字体颜色变色')">?</button>
+                        <button class="btn btn-sm btn-outline" type="button" style="min-height:24px;height:24px;padding:0 6px" aria-label="导出为彩图说明" onclick="alert('勾选后，本ttf导入阅读软件时，此字符将会永久保留导入时的颜色，不会随字体颜色变色')">?</button>
                     </div>
                 </div>`;
             }
@@ -8002,6 +8254,7 @@ return ret;
                 const prefix = 'glyph_' + g.id;
                 setupGlyphColorSync(g.id, prefix + '_picker', prefix + '_r', prefix + '_g', prefix + '_b', prefix + '_hex');
             }
+            window.refreshAllSliderVisuals?.();
         }
         // ===== 画板 =====
         let drawCtx, drawCanvas, drawHistory = [];
@@ -8479,9 +8732,19 @@ return ret;
             };
         }
 
+        let originRedoHistory = [];
+
+        function syncOriginHistoryButtons() {
+            const u = $('originUndo'), r = $('originRedo');
+            if (u) u.disabled = !originHistory.length;
+            if (r) r.disabled = !originRedoHistory.length;
+        }
+
         function pushHistory() {
             originHistory.push(snapshotLayers());
             if (originHistory.length > 30) originHistory.shift();
+            originRedoHistory.length = 0;
+            syncOriginHistoryButtons();
         }
 
         async function restoreSnapshot(snap) {
@@ -8502,11 +8765,24 @@ return ret;
             };
             syncLayerTransformControls();
             renderOriginEdit();
+            syncOriginHistoryButtons();
         }
 
         async function undoOriginEdit() {
             const snap = originHistory.pop();
             if (!snap) return;
+            originRedoHistory.push(snapshotLayers());
+            if (originRedoHistory.length > 30) originRedoHistory.shift();
+            syncOriginHistoryButtons();
+            await restoreSnapshot(snap);
+        }
+
+        async function redoOriginEdit() {
+            const snap = originRedoHistory.pop();
+            if (!snap) return;
+            originHistory.push(snapshotLayers());
+            if (originHistory.length > 30) originHistory.shift();
+            syncOriginHistoryButtons();
             await restoreSnapshot(snap);
         }
 
@@ -8516,6 +8792,7 @@ return ret;
             $('viewZoomVal').textContent = v.zoom.toFixed(2);
             $('viewRotate').value = v.rotate;
             $('viewRotateVal').textContent = v.rotate.toFixed(0) + '°';
+            window.refreshAllSliderVisuals?.();
         }
 
         function syncLayerTransformControls() {
@@ -8527,6 +8804,7 @@ return ret;
             $('originGlyphScaleNum').value = t.scale;
             $('originGlyphRotate').value = t.rotate;
             $('originGlyphRotateNum').value = t.rotate;
+            window.refreshAllSliderVisuals?.();
         }
 
         function drawSelectionOverlay(ctx) {
@@ -8992,6 +9270,7 @@ return ret;
             };
             originEditState.view = { panX: 0, panY: 0, zoom: 1, rotate: 0 };
             originHistory = [];
+            originRedoHistory = [];
             activePointers = new Map();
             gestureStart = null;
             strokeDown = false;
@@ -9026,8 +9305,10 @@ return ret;
             $('viewRotateVal').textContent = '0°';
             syncLayerTransformControls();
             updateOriginToolUI();
+            syncOriginHistoryButtons();
             setupOriginEvents();
             renderOriginEdit();
+            window.refreshAllSliderVisuals?.();
             logStatus(`🔧 打开原始编辑: ${glyph.char || '修符'}`, 'info');
         }
 
@@ -9601,10 +9882,11 @@ return ret;
             const imported = importPathToGlyf(core, path);
             if (!imported) return null;
             const upm = fontObject.head.unitsPerEm || 1000;
+            const sizeScale = (Number(glyphData.size) || 48) / 48;
             const advanceWidth = repairAdvanceWidth(glyphData, upm);
             const contours = importContoursToFont(imported, path, glyphData.size, upm,
                 advanceWidth / 2 + (glyphData.xOffset || 0) * upm / 48,
-                upm / 2 - (glyphData.yOffset || 0) * upm / 48);
+                (upm / 2) * sizeScale - (glyphData.yOffset || 0) * upm / 48);
             const points = contours.flat();
             const xMin = Math.min(...points.map(p => p.x));
             const xMax = Math.max(...points.map(p => p.x));
@@ -9621,10 +9903,11 @@ return ret;
             if (!imported) throw new Error('没有识别到可用轮廓');
 
             const upm = fontObject.head.unitsPerEm || 1000;
+            const sizeScale = (Number(glyphData.size) || 48) / 48;
             const advanceWidth = repairAdvanceWidth(glyphData, upm);
             const contours = importContoursToFont(imported, vectorGlyph.path, glyphData.size, upm,
                 advanceWidth / 2 + (glyphData.xOffset || 0) * upm / 48,
-                upm / 2 - (glyphData.yOffset || 0) * upm / 48);
+                (upm / 2) * sizeScale - (glyphData.yOffset || 0) * upm / 48);
             const points = contours.flat();
             const xMin = Math.min(...points.map(point => point.x));
             const xMax = Math.max(...points.map(point => point.x));
@@ -10206,11 +10489,17 @@ return ret;
             return palette.length - 1;
         }
 
-        // ponytail: 按轮廓左法线偏移，直接改变笔画厚度；极端自交字形若出问题再换完整布尔偏移。
+        // ponytail: 按轮廓左法线偏移，直接改变笔画厚度；并防止短边/锐角翻转自交或孔洞反绕导致局部缺角。
         function offsetContour(contour, distance, miterFactor = 1.65) {
             if (!distance || contour.length < 3) return;
             const src = contour.map(p => ({ x: p.x, y: p.y }));
             const n = src.length;
+            let origArea = 0;
+            for (let i = 0; i < n; i++) {
+                const p = src[i], q = src[(i + 1) % n];
+                origArea += p.x * q.y - q.x * p.y;
+            }
+            const disp = new Array(n);
             for (let i = 0; i < n; i++) {
                 const p = src[i];
                 // 跳过重合/极短退化点，向前/后找到最近的有效邻点，避免 A 横杠端角重合点被跳过不动
@@ -10225,7 +10514,7 @@ return ret;
                     const len = Math.hypot(cand.x - p.x, cand.y - p.y);
                     if (len >= 0.5) { next = cand; bl = len; break; }
                 }
-                if (!prev || !next) continue;
+                if (!prev || !next) { disp[i] = { x: 0, y: 0 }; continue; }
                 const ax = p.x - prev.x, ay = p.y - prev.y, bx = next.x - p.x, by = next.y - p.y;
                 const n1x = -ay / al, n1y = ax / al, n2x = -by / bl, n2y = bx / bl;
                 let nx = n1x + n2x, ny = n1y + n2y, nl = Math.hypot(nx, ny);
@@ -10237,8 +10526,49 @@ return ret;
                 // 位图分色彩层仍可传入 miterFactor=1 防止尖角鼓包错位。
                 const limit = Math.abs(distance) * miterFactor;
                 move = clamp(move, -limit, limit);
-                contour[i].x = Math.round(p.x + nx * move);
-                contour[i].y = Math.round(p.y + ny * move);
+                disp[i] = { x: nx * move, y: ny * move };
+            }
+            // 防折角自交：若某条边两端偏移后会使该边缩短超过 90% 或反向（形成自交蝴蝶结，渲染时会挖空缺角），则仅对该边两端按比例收敛偏移量
+            const scales = new Array(n).fill(1);
+            for (let pass = 0; pass < 2; pass++) {
+                for (let i = 0; i < n; i++) {
+                    const j = (i + 1) % n;
+                    const odx = src[j].x - src[i].x, ody = src[j].y - src[i].y;
+                    const l2 = odx * odx + ody * ody;
+                    if (l2 < 1) continue;
+                    const ddx = disp[j].x * scales[j] - disp[i].x * scales[i];
+                    const ddy = disp[j].y * scales[j] - disp[i].y * scales[i];
+                    const proj = (odx * ddx + ody * ddy) / l2;
+                    if (proj < -0.9) {
+                        const factor = clamp(0.9 / (-proj), 0, 1);
+                        scales[i] *= factor;
+                        scales[j] *= factor;
+                    }
+                }
+            }
+            // 若内孔收缩过度导致轮廓整体反绕（面积变号），按比例安全回退该轮廓偏移，防止穿透并挖空笔画
+            let globalScale = 1;
+            const areaAt = (gs) => {
+                let a = 0;
+                for (let i = 0; i < n; i++) {
+                    const j = (i + 1) % n;
+                    const px = src[i].x + disp[i].x * scales[i] * gs, py = src[i].y + disp[i].y * scales[i] * gs;
+                    const qx = src[j].x + disp[j].x * scales[j] * gs, qy = src[j].y + disp[j].y * scales[j] * gs;
+                    a += px * qy - qx * py;
+                }
+                return a;
+            };
+            if (origArea !== 0 && areaAt(1) * origArea <= 0) {
+                let lo = 0, hi = 1;
+                for (let k = 0; k < 8; k++) {
+                    const mid = (lo + hi) / 2;
+                    if (areaAt(mid) * origArea > 0) lo = mid; else hi = mid;
+                }
+                globalScale = lo * 0.9;
+            }
+            for (let i = 0; i < n; i++) {
+                contour[i].x = Math.round(src[i].x + disp[i].x * scales[i] * globalScale);
+                contour[i].y = Math.round(src[i].y + disp[i].y * scales[i] * globalScale);
             }
         }
 
@@ -10322,6 +10652,8 @@ return ret;
             if (opts.weight && opts.weight !== 400) {
                 const delta = Math.round((opts.weight - 400) * upm / 20000);
                 if (delta !== 0) {
+                    let preBoldXMin = Infinity;
+                    for (const contour of g.contours) for (const p of contour) if (p.x < preBoldXMin) preBoldXMin = p.x;
                     // ponytail: 每条独立轮廓分别判方向；被另一轮廓包住的孔反向。只取最大轮廓的方向会让混合绕向的符号一半加粗、一半变细。
                     const shapes = g.contours.map(contour => {
                         let area = 0;
@@ -10369,6 +10701,18 @@ return ret;
                     }
                     const miterFactor = opts.isColorLayer ? 1.0 : 1.65;
                     for (const shape of shapes) if (shape.direction) offsetContour(shape.contour, delta * shape.direction, miterFactor);
+                    // 防止加粗把原本 xMin >= 0 的字形（如字母 A 左下角）推出左边界变成负值，导致系统/阅读器裁掉左下角
+                    let boldShiftX = Number(opts.boldShiftX) || 0;
+                    if (delta > 0 && !opts.isColorLayer && Number.isFinite(preBoldXMin) && preBoldXMin >= 0) {
+                        let postBoldXMin = Infinity;
+                        for (const contour of g.contours) for (const p of contour) if (p.x < postBoldXMin) postBoldXMin = p.x;
+                        if (Number.isFinite(postBoldXMin) && postBoldXMin < 0) boldShiftX = -postBoldXMin;
+                    }
+                    if (boldShiftX > 0) {
+                        for (const contour of g.contours) for (const p of contour) p.x += boldShiftX;
+                        if (g.advanceWidth) g.advanceWidth = Math.max(1, g.advanceWidth + boldShiftX);
+                    }
+                    g._boldShiftX = boldShiftX;
                     changed = true;
                 }
             }
@@ -11359,7 +11703,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                     if (applyGlyphGeometry(fontObject.glyf[index], globalOpts, upm)) adjustedCount++;
                     // 彩色图层字形没有 cmap 码点，上面这轮遍历看不到它们；不一起调就会「轮廓变、色块不变」（真机＝颜色边缘露出黑边）
                     const preset = presetColorByBase.get(index);
-                    if (preset) applyColorLayerGeometry(preset, globalOpts);
+                    if (preset) applyColorLayerGeometry(preset, { ...globalOpts, boldShiftX: fontObject.glyf[index]?._boldShiftX || 0 });
                 }
                 // 指定调整：共享/被引用字形先克隆隔离，再按需物化复合轮廓，避免污染依赖者。
                 for (const { cp, index, opts } of specificPlan) {
@@ -11379,8 +11723,9 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                     // 否则那个码点上的字形没有彩色记录（或指向没同步缩放的旧图层）→ 色块与轮廓错位
                     const preset = presetColorByBase.get(index);
                     if (preset) {
+                        const layerBoldShift = fontObject.glyf[targetIndex]?._boldShiftX || 0;
                         if (targetIndex === index) {
-                            applyColorLayerGeometry(preset, opts);
+                            applyColorLayerGeometry(preset, { ...opts, boldShiftX: layerBoldShift });
                         } else {
                             // 自引用层指向新 base；其余图层克隆一份（并同缩），保证新记录指向的色块与轮廓同步
                             const layerGlyphIds = preset.layerGlyphIds.map(lid => {
@@ -11389,7 +11734,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                                 layerClone.unicode = [];
                                 const cloneId = fontObject.glyf.length;
                                 fontObject.glyf.push(layerClone);
-                                applyGlyphGeometry(layerClone, { ...opts, isColorLayer: true }, upm);
+                                applyGlyphGeometry(layerClone, { ...opts, isColorLayer: true, boldShiftX: layerBoldShift }, upm);
                                 return cloneId;
                             });
                             colrEntries.push({ baseGlyphId: targetIndex, layerGlyphIds, paletteIndices: [...preset.paletteIndices] });
@@ -11487,7 +11832,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                                 const pi = cpalAddColor(color);
                                 const g = layerPathToGlyf(core, layer.path, adjustedGlyphData, sourceGlyph, fontObject);
                                 if (!g) continue;
-                                applyGlyphGeometry(g, { size: 48, widthScale: spec?.widthScale ?? 100, bakedSpacing: adjustedGlyphData.letterSpacing, letterSpacing: 0, xOffset: inheritedXOffset, baseline: 0, weight: inheritedWeight, italic: inheritedItalic, isColorLayer: true }, upm);
+                                applyGlyphGeometry(g, { size: 48, widthScale: spec?.widthScale ?? 100, bakedSpacing: adjustedGlyphData.letterSpacing, letterSpacing: 0, xOffset: inheritedXOffset, baseline: 0, weight: inheritedWeight, italic: inheritedItalic, isColorLayer: true, boldShiftX: newGlyph._boldShiftX || 0 }, upm);
                                 const lid = fontObject.glyf.length;
                                 g.name = (codePoint <= 0xFFFF ? 'uni' : 'u') + codePoint.toString(16).toUpperCase().padStart(4, '0') + '.c' + lid;
                                 g.unicode = [];
@@ -11636,7 +11981,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                 try {
                     buffer = editor.write({ type: 'ttf', hinting: true, kerning: true });
                     buffer = appendTables(buffer, [{ tag: 'cmap', data: buildCmapTable(fontObject.glyf) }, ...verticalTables]);
-                    if (sizeFactor !== 1 || lineChanged) {
+                    if (sizeFactor !== 1 || lineChanged || adjustedCount > 0 || replaced > 0 || added > 0) {
                         const head = readTableBytes(buffer, 'head'), os2 = readTableBytes(buffer, 'OS/2');
                         if (head && os2) {
                             const hd = new DataView(head.buffer), od = new DataView(os2.buffer);
@@ -13588,7 +13933,7 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
         };
         function renderSwapRows() {
             const host = $('swapRows'); if (!host) return;
-            host.innerHTML = v5SwapRows.map((row, i) => `<div class="swap-row"><input value="${v5Esc(row.from)}" maxlength="2" aria-label="第${i + 1}行要修改的字符" oninput="updateSwapRow(${i},'from',this.value)"><span>→</span><input value="${v5Esc(row.to)}" maxlength="2" aria-label="第${i + 1}行替换图样字符" oninput="updateSwapRow(${i},'to',this.value)"><button class="btn btn-sm btn-outline" aria-label="删除第${i + 1}行" onclick="removeSwapRow(${i})">×</button></div>`).join('');
+            host.innerHTML = v5SwapRows.map((row, i) => `<div class="swap-row"><input type="text" value="${v5Esc(row.from)}" maxlength="2" placeholder="原字符" aria-label="第${i + 1}行要修改的字符" oninput="updateSwapRow(${i},'from',this.value)"><span class="swap-arrow">→</span><input type="text" value="${v5Esc(row.to)}" maxlength="2" placeholder="替换图样" aria-label="第${i + 1}行替换图样字符" oninput="updateSwapRow(${i},'to',this.value)"><button class="swap-del-btn" type="button" aria-label="删除第${i + 1}行" onclick="removeSwapRow(${i})">×</button></div>`).join('');
         }
         function updateSwapRow(index, key, value) { if (v5SwapRows[index]) v5SwapRows[index][key] = value; renderAll(); }
         function addSwapRow() { v5SwapRows.push({ from: '', to: '' }); renderSwapRows(); renderAll(); }

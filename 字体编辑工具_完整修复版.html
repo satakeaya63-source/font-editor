@@ -3772,9 +3772,149 @@ if(typeof define === 'function' && define.amd){
             .name-grid { grid-template-columns: 1fr; }
             .language-list { grid-template-columns: 1fr; }
         }
+        /* =========================================================================
+           CONCEPT-ART STARTUP SPLASH (Stays until ready to import; 30s browser tip)
+           ========================================================================= */
+        .startup-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--paper, #f2efe7);
+            color: var(--ink, #161c1f);
+            transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), visibility 380ms ease;
+        }
+        .startup-splash.is-ready {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .startup-card {
+            position: relative;
+            width: 86%;
+            max-width: 340px;
+            padding: 26px 22px 22px;
+            background: var(--paper-elevated, #faf8f3);
+            color: var(--ink, #161c1f);
+            border: 1.5px solid var(--ink-strong, #13191c);
+            box-shadow: 6px 6px 0 var(--accent, #b32d2e);
+            text-align: center;
+            overflow: hidden;
+        }
+        .startup-orbit {
+            transform-origin: 60px 60px;
+            animation: orbit-spin 2.4s linear infinite;
+        }
+        .startup-star {
+            transform-origin: 60px 60px;
+            animation: startup-pulse 1.6s ease-in-out infinite;
+        }
+        @keyframes startup-pulse {
+            0%, 100% { transform: scale(0.95); }
+            50% { transform: scale(1.06); }
+        }
+        .startup-log-mirror {
+            margin-top: 12px;
+            padding: 7px 9px;
+            background: var(--paper, #f2efe7);
+            border: 1px dashed var(--line, #cfc9bc);
+            font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+            font-size: 10.5px;
+            line-height: 1.55;
+            color: var(--ink-muted, #5e6366);
+            text-align: left;
+            max-height: 76px;
+            overflow-y: auto;
+        }
+        .startup-compat-tip {
+            display: none;
+            margin-top: 12px;
+            padding: 9px 10px;
+            background: rgba(179, 45, 46, 0.08);
+            border: 1px solid var(--accent, #b32d2e);
+            color: var(--accent, #b32d2e);
+            font-size: 11.5px;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .startup-compat-tip.show { display: block; }
     </style>
 </head>
 <body>
+    <!-- Startup Initialization Splash (Disappears ONLY after ready to import; ES5-safe 30s timeout) -->
+    <div id="startupSplashOverlay" class="startup-splash" role="status" aria-live="polite">
+        <div class="startup-card">
+            <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 340 240" fill="none" opacity="0.1">
+                <path d="M -10 205 Q 90 140, 180 185 T 350 155" stroke="currentColor" stroke-width="0.9"/>
+                <path d="M -10 212 Q 90 147, 180 192 T 350 162" stroke="currentColor" stroke-width="0.6"/>
+            </svg>
+            <svg width="108" height="108" viewBox="0 0 120 120" style="display:block;margin:0 auto;position:relative;z-index:2">
+                <g class="startup-orbit">
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 4"/>
+                    <circle cx="60" cy="14" r="3" fill="currentColor"/>
+                    <circle cx="60" cy="106" r="2.2" fill="var(--accent, #b32d2e)"/>
+                </g>
+                <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+                <path d="M54 78 V94 M60 80 V101 M66 78 V90" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <g class="startup-star">
+                    <path d="M60 14 Q64 56 106 60 Q64 64 60 106 Q56 64 14 60 Q56 56 60 14 Z" fill="currentColor"/>
+                    <path d="M60 30 Q62.5 57.5 90 60 Q62.5 62.5 60 90 Q57.5 62.5 30 60 Q57.5 57.5 60 30 Z" fill="var(--accent, #b32d2e)"/>
+                    <circle cx="60" cy="60" r="5.5" fill="var(--paper, #f2efe7)"/>
+                    <circle cx="60" cy="60" r="2.2" fill="currentColor"/>
+                </g>
+            </svg>
+            <div style="position:relative;z-index:2;margin-top:6px">
+                <div class="font-editorial-cn" style="font-size:21px;font-weight:700;letter-spacing:2px">字体工坊</div>
+                <div id="startupStatusText" style="font-size:12px;opacity:0.75;margin-top:4px">⏳ 正在初始化字体引擎，请稍候…</div>
+                <div id="startupLogMirror" class="startup-log-mirror"><div>⏳ 初始化中…</div></div>
+                <div id="startupCompatTip" class="startup-compat-tip">ps：长久未初始化成功只有一个原因——你当前的浏览器不适配。推荐使用QQ浏览器和edge，部分手机的自带浏览器也可以，请不要使用UC和夸克。</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        /* ES5-safe early timer: guarantees the 30s browser compatibility tip still appears even on incompatible browsers like UC/Quark */
+        (function() {
+            window.__atelierStartupDone = false;
+            window.__atelierStartupStart = Date.now();
+            window.__atelierShowCompatTip = function() {
+                var tip = document.getElementById('startupCompatTip');
+                if (tip) tip.className = 'startup-compat-tip show';
+            };
+            window.__atelierStartupTimer = setTimeout(function() {
+                if (!window.__atelierStartupDone) {
+                    var st = document.getElementById('startupStatusText');
+                    if (st) st.textContent = '⚠️ 初始化耗时过长（已超过 30 秒）';
+                    window.__atelierShowCompatTip();
+                }
+            }, 30000);
+            window.__atelierMirrorLog = function(line) {
+                var box = document.getElementById('startupLogMirror');
+                if (!box) return;
+                var d = document.createElement('div');
+                d.textContent = line;
+                box.appendChild(d);
+                box.scrollTop = box.scrollHeight;
+            };
+            window.__atelierFinishStartup = function(ok, statusMsg) {
+                var st = document.getElementById('startupStatusText');
+                if (st && statusMsg) st.textContent = statusMsg;
+                if (!ok) {
+                    window.__atelierShowCompatTip();
+                    return;
+                }
+                window.__atelierStartupDone = true;
+                clearTimeout(window.__atelierStartupTimer);
+                var elapsed = Date.now() - (window.__atelierStartupStart || 0);
+                var wait = Math.max(0, 520 - elapsed);
+                setTimeout(function() {
+                    var ov = document.getElementById('startupSplashOverlay');
+                    if (ov) ov.className = 'startup-splash is-ready';
+                }, wait);
+            };
+        })();
+    </script>
     <div id="atelier-root">
         <div class="app-shell" role="application" aria-label="字体工坊">
 
@@ -4528,8 +4668,8 @@ if(typeof define === 'function' && define.amd){
     <!-- =======================================================================
          CONCEPT-ART EXPORT CEREMONY OVERLAY (Orbital Starburst + Dripping Ink)
          ======================================================================= -->
-    <div id="exportFxOverlay" class="export-fx-overlay" role="status" aria-live="polite" onclick="this.classList.remove('show')">
-        <div class="export-card">
+    <div id="exportFxOverlay" class="export-fx-overlay" role="status" aria-live="polite" onclick="if(event.target===this)this.classList.remove('show')">
+        <div class="export-card" onclick="event.stopPropagation()">
             <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 310 210" fill="none" opacity="0.12">
                 <path d="M -10 175 Q 80 120, 165 162 T 320 135" stroke="#13191c" stroke-width="0.9"/>
                 <path d="M -10 182 Q 80 127, 165 169 T 320 142" stroke="#13191c" stroke-width="0.7"/>
@@ -4553,7 +4693,8 @@ if(typeof define === 'function' && define.amd){
             <div style="position:relative;z-index:2;margin-top:4px">
                 <span class="frame-num font-mono-num">导出完成</span>
                 <div id="exportFxName" class="font-editorial-cn" style="font-size:17px;font-weight:700;margin-top:8px;word-break:break-all">edited_font.ttf</div>
-                <div style="font-size:11px;opacity:0.65;margin-top:4px">点击任意位置继续编辑</div>
+                <a id="exportFxDownloadBtn" class="cta-block" href="javascript:void(0)" download="edited_font.ttf" style="display:none;text-decoration:none;width:100%;height:34px;font-size:12px;margin-top:10px">⬇ 点击下载文件</a>
+                <button type="button" class="btn btn-sm btn-outline" style="width:100%;margin-top:6px" onclick="document.getElementById('exportFxOverlay').classList.remove('show')">继续编辑</button>
             </div>
         </div>
     </div>
@@ -6641,6 +6782,9 @@ return ret;
             row.textContent = `[${time}] ${msg}`;
             logEl.appendChild(row);
             logEl.scrollTop = logEl.scrollHeight;
+            if (!window.__atelierStartupDone && typeof window.__atelierMirrorLog === 'function') {
+                window.__atelierMirrorLog(`[${time}] ${msg}`);
+            }
             console.log(`[${type}] ${msg}`);
         }
         logStatus('页面加载完成，检测库...');
@@ -7017,7 +7161,7 @@ return ret;
             return { rows, totalHeight, bounds: { minX, maxX, minY, maxY }, gs };
         }
 
-        function renderText(ctx, canvas, text, font, stateObj, isModified, extraBounds = null) {
+        function renderText(ctx, canvas, text, font, stateObj, isModified, extraBounds = null, anchorShiftY = 0) {
             const wrap = canvas.parentElement;
             const rect = wrap.getBoundingClientRect();
             const cssW = Math.max(120, Math.floor(rect.width || 300));
@@ -7035,7 +7179,12 @@ return ret;
             }
 
             const layout = computeLayoutMetrics(text, font, stateObj, isModified);
-            const b = layout.bounds;
+            const b = {
+                minX: layout.bounds.minX,
+                maxX: layout.bounds.maxX,
+                minY: layout.bounds.minY + anchorShiftY,
+                maxY: layout.bounds.maxY + anchorShiftY
+            };
             const fitMinX = b.minX, fitMaxX = b.maxX;
             const fitMinY = extraBounds ? Math.min(b.minY, extraBounds.minY) : b.minY;
             const fitMaxY = extraBounds ? Math.max(b.maxY, extraBounds.maxY) : b.maxY;
@@ -7063,7 +7212,7 @@ return ret;
             ctx.save();
             ctx.translate(cssW / 2, cssH / 2);
             ctx.scale(scale, scale);
-            ctx.translate(-cxWorld, -cyWorld);
+            ctx.translate(-cxWorld, -cyWorld + anchorShiftY);
 
             let rowTop = -layout.totalHeight / 2;
             for (const row of layout.rows) {
@@ -7183,10 +7332,10 @@ return ret;
             return top < 0 ? null : { top, bottom };
         }
 
-        // 边界参考线，只画在“修改后”画布：无限延伸的原字顶/底虚线（红）+ 修改后实际顶/底虚线（蓝）
+        // 边界参考线，只画在“修改后”画布：无限延伸的原字顶/底虚线（红）+ 修改后实际顶/底虚线（蓝），无多余说明文字
         function drawBoundsLines(orig, mod, cssW, dpr) {
             const w = cssW || previewMod.width;
-            const line = (y, color, dashOffset, tag) => {
+            const line = (y, color, dashOffset) => {
                 const yy = Math.round(y) + 0.5;
                 ctxMod.strokeStyle = color;
                 ctxMod.lineDashOffset = dashOffset;
@@ -7194,29 +7343,18 @@ return ret;
                 ctxMod.moveTo(0, yy);
                 ctxMod.lineTo(w, yy);
                 ctxMod.stroke();
-                if (tag) {
-                    ctxMod.save();
-                    ctxMod.setLineDash([]);
-                    ctxMod.font = '600 9px "SF Mono", ui-monospace, sans-serif';
-                    ctxMod.fillStyle = color;
-                    ctxMod.textAlign = 'right';
-                    const nearTop = yy < 30;
-                    ctxMod.textBaseline = nearTop ? 'top' : 'bottom';
-                    ctxMod.fillText(tag, w - 8, nearTop ? yy + 2 : yy - 2);
-                    ctxMod.restore();
-                }
             };
             ctxMod.save();
             ctxMod.setTransform(dpr || 1, 0, 0, dpr || 1, 0, 0);
             ctxMod.setLineDash([6, 4]);
             ctxMod.lineWidth = 1.1;
             if (orig) {
-                line(orig.top, '#c82d2e', 0, '原顶');
-                line(orig.bottom, '#c82d2e', 0, '原底');
+                line(orig.top, '#c82d2e', 0);
+                line(orig.bottom, '#c82d2e', 0);
             }
             if (mod) {
-                line(mod.top, '#2563eb', 5, '');
-                line(mod.bottom, '#2563eb', 5, '');
+                line(mod.top, '#2563eb', 5);
+                line(mod.bottom, '#2563eb', 5);
             }
             ctxMod.restore();
         }
@@ -7233,8 +7371,14 @@ return ret;
             const text = $('previewText').value || ' ';
             const origRes = renderText(ctxOrig, previewOrig, text, state.font, null, false);
             const showBounds = Boolean($('previewBoundsToggle') && $('previewBoundsToggle').checked);
-            const origRefLayout = showBounds ? computeLayoutMetrics(text, state.font, null, false) : null;
-            const modRes = renderText(ctxMod, previewMod, text, state.font, state, true, origRefLayout ? origRefLayout.bounds : null);
+            const origRefLayout = computeLayoutMetrics(text, state.font, null, false);
+            // 未动「上浮下沉」时，修改后的最低端始终与原字最低端严格对齐（方便直接对比字号增减）
+            const modZeroState = Number(state.global.baseline || 0) === 0
+                ? state
+                : { ...state, global: { ...state.global, baseline: 0 } };
+            const modZeroLayout = computeLayoutMetrics(text, state.font, modZeroState, true);
+            const anchorShiftY = origRefLayout.bounds.maxY - modZeroLayout.bounds.maxY;
+            const modRes = renderText(ctxMod, previewMod, text, state.font, state, true, showBounds ? origRefLayout.bounds : null, anchorShiftY);
 
             if (showBounds && origRefLayout && modRes.bounds) {
                 const origLines = {
@@ -11904,8 +12048,13 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             })();
 
             renderAll();
-            if (typeof opentype !== 'undefined' && typeof ImageTracer !== 'undefined') logStatus('✅ 所有功能就绪 · 可直接导出TTF', 'success');
-            else logStatus('⚠️ 页面已打开，但字体组件未加载完整；请重新打开本页面', 'error');
+            if (typeof opentype !== 'undefined' && typeof ImageTracer !== 'undefined') {
+                logStatus('✅ 所有功能就绪 · 可直接导出TTF', 'success');
+                window.__atelierFinishStartup?.(true, '✅ 初始化完成 · 已可导入字体');
+            } else {
+                logStatus('⚠️ 页面已打开，但字体组件未加载完整；请重新打开本页面', 'error');
+                window.__atelierFinishStartup?.(false, '⚠️ 字体组件未加载完整，无法导入');
+            }
         });
 
         // ===== 预览缩放 =====
@@ -13656,13 +13805,17 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
             if (commit && settings.variableType !== 'timestamp') { counters[key] = next; try { localStorage.setItem(V5_EXPORT_COUNTER_KEY, JSON.stringify(counters)); } catch (_) {} }
             return `${v5SanitizeFilename(result)}${extension}`;
         }
+        let __lastExportBlobUrl = null;
         const v5BaseDownloadBuffer = window.downloadBuffer;
         window.downloadBuffer = function(buffer, filename, mime) {
             const finalName = mime === 'font/ttf' || mime === 'font/collection' ? v5BuildExportFilename(filename, v5DownloadContext || { name: state.fontName, font: state.font }, true) : filename;
             const res = v5BaseDownloadBuffer(buffer, finalName, mime);
             if (mime === 'font/ttf' || mime === 'font/collection') {
+                if (__lastExportBlobUrl) { try { URL.revokeObjectURL(__lastExportBlobUrl); } catch (_) {} }
+                const blob = new Blob([buffer], { type: mime || 'application/octet-stream' });
+                __lastExportBlobUrl = URL.createObjectURL(blob);
                 $('exportCenterModal')?.classList.remove('active');
-                window.playExportCeremony?.(finalName);
+                window.playExportCeremony?.(finalName, __lastExportBlobUrl);
             }
             return res;
         };
@@ -14194,18 +14347,29 @@ out = BytesIO(); vf.save(out); open('/vf-output.ttf','wb').write(out.getvalue())
                 toastTimer = setTimeout(() => t.classList.remove('show'), 2100);
             };
 
-            // ---- Export Ceremony ----
+            // ---- Export Ceremony (with explicit Download button for strict mobile browsers) ----
             let exportFxTimer = null;
-            window.playExportCeremony = function(filename) {
+            window.playExportCeremony = function(filename, downloadUrl = null) {
                 const ov = $id('exportFxOverlay');
                 const nameEl = $id('exportFxName');
+                const dlBtn = $id('exportFxDownloadBtn');
                 if (!ov) return;
-                if (nameEl) nameEl.textContent = filename || 'edited_font.ttf';
+                const finalName = filename || 'edited_font.ttf';
+                if (nameEl) nameEl.textContent = finalName;
+                if (dlBtn) {
+                    if (downloadUrl) {
+                        dlBtn.href = downloadUrl;
+                        dlBtn.setAttribute('download', finalName);
+                        dlBtn.style.display = 'inline-flex';
+                    } else {
+                        dlBtn.style.display = 'none';
+                    }
+                }
                 ov.classList.remove('show');
                 void ov.offsetWidth;
                 ov.classList.add('show');
                 clearTimeout(exportFxTimer);
-                exportFxTimer = setTimeout(() => ov.classList.remove('show'), 2200);
+                if (!downloadUrl) exportFxTimer = setTimeout(() => ov.classList.remove('show'), 2600);
             };
 
             // ---- Title Ink-Splash Motion Replay ----
